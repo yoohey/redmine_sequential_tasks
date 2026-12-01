@@ -1,72 +1,72 @@
-# バンブーチャート ── Redmine で工程ごとの予定と実績を見るプラグイン
+# Bamboo chart: a Redmine plugin to see the plan and the actual dates of each stage
 
-Redmine のチケット1枚のまま、「受付 → 原因解析 → 対策 → 効果確認」のような**工程ごとの予定と実績**を、1本の帯で見せる Redmine プラグインです。帯は工程ごとに区切られ、区切りが「この工程はこの日までに」という途中の期日になります。
+English | [日本語](README.ja.md)
 
-こういう図を表す一般的な名前が見当たらなかったので、節のある竹に見えることから**バンブーチャート**と名付けました。竹がまっすぐ伸びるように工程は順に進み、節ごとに区切りが入ります。ガントチャートほど重くなく、チケットを分けずに使えます。
+A Redmine plugin that keeps one issue as one issue and shows the **plan and the actual dates of each stage**, such as "Received → Root-cause analysis → Countermeasure → Effect check", as a single bar. The bar is divided at each stage, and each division marks "this stage should be done by this day".
 
-プラグインの ID は `redmine_sequential_tasks`（シーケンシャルタスク）です。
+We could not find a common name for this kind of chart, so we named it a **Bamboo chart**: the bar with its divisions looks like a stalk of bamboo with its nodes. As a bamboo grows straight up, the stages go one after another. It is lighter than a Gantt chart, and you do not have to split the issue.
 
-[English](README.en.md)
+The plugin ID is `redmine_sequential_tasks` (Sequential Tasks).
 
-> **状況**: v0.12.0（2026-11-28）。作者が自分で使いながら確かめている段階（ドッグフーディング）です。
+> **Status**: v0.12.0 (2026-11-28). The author is still trying it out in daily use (dogfooding).
 
-![タイムライン](docs/images/timeline.png)
+![Timeline](docs/images/timeline.en.png)
 
-*タイムライン（架空のデータ）。行ごとに工程の予定・実績のバンブーチャート、今日の線から各チケットの現在地を結ぶ稲妻線。*
+*The timeline (made-up data). Each row is the Bamboo chart of an issue (the planned and actual bars of its stages), and the lightning line joins today's line to where each issue is now.*
 
-## できること
+## What it does
 
-Redmine のチケットは「開始日」と「期日」しか持てないので、途中の工程がいつまでに終わるべきか、今どこで遅れているかが見えません。子チケットに分けてつなぐ運用は、手間がかかって続きません。このプラグインは、トラッカーごとに工程（ステータスの順と標準日数）を決めておき、チケットを起票すると工程の予定を自動で組みます。ステータスを進めると、実績を記録します。
+A Redmine issue has only a "start date" and a "due date", so you cannot see by when the stages in between should be done, or which one is late right now. Splitting the work into child issues and chaining them is laborious, and teams do not keep it up. With this plugin you set the stages of each tracker (an order of statuses and the standard days of each) once; when an issue is created, the plan of its stages is laid out automatically, and when its status moves on, the actual dates are recorded.
 
-- **チケット詳細のバンブーチャート**: 工程ごとの予定と実績。遅れは赤。帯の境目のドラッグや日数の入力で、予定を直せます（期日優先／日数優先）。
-- **タイムライン**: プロジェクトのチケットをバンブーチャートで並べ、稲妻線で遅れと先行を一目で。バージョンの期日やイベントの点、大日程の帯も。
-- **マトリックス**: 工程 × チケットの表で、予定・実績・差を一覧。CSV にも書き出せます。
-- **分析**: 工程ごとの滞留日数（平均・中央値・予定オーバー率）。どこで詰まりやすいかを見ます。
-- そのほか: 派生タスク（親を閉じても子は走り続ける）、リリースに間に合う見込み、受付待ちの日数、プロジェクトごとの標準日数、日本語・英語の画面。
+- **Bamboo chart on the issue page**: the plan and the actual dates of each stage. Late stages turn red. Fix the plan by dragging a boundary of the bar or by typing the days ("Due date first" / "Days first").
+- **Timeline**: the project's issues as Bamboo charts, with a lightning line that shows at a glance what is late and what is ahead. Due dates of versions, event points and phase bands too.
+- **Matrix**: a table of stages × issues with the plan, the actual dates and the difference. It can be exported as CSV.
+- **Analysis**: how long issues stay in each stage (mean, median, share over the plan), to see where work tends to get stuck.
+- And more: branched tasks (the children keep going after the parent is closed), whether a release will be met, days spent waiting to be picked up, standard days per project, Japanese and English screens.
 
-![チケット詳細の帯](docs/images/manual/3-1-issue-bar.png)
+![The bar on the issue page](docs/images/manual/en/3-1-issue-bar.png)
 
-*チケット詳細の帯。終わった工程・遅れている工程・これからの工程と、派生タスクの一覧。*
+*The bar on the issue page: finished stages, a late stage, the stages to come, and the list of branched tasks.*
 
-![マトリックス](docs/images/manual/7-1-matrix.png)
+![Matrix](docs/images/manual/en/7-1-matrix.png)
 
-*マトリックス。トラッカーごとに、工程の予定・実績・差を並べます。*
+*The matrix: per tracker, the plan, the actual dates and the difference of each stage.*
 
-使い方の詳細は [マニュアル](docs/MANUAL.md) にまとめています（画像は架空のデータです）。
+See the [manual](docs/MANUAL.en.md) for the details (the screenshots show made-up data).
 
-## 動作環境
+## Requirements
 
-- Redmine 6.0 以上（6.1.5 で開発と確認。作者は 7.0.2 で自分の仕事で試しています）
-- PostgreSQL で確認（MySQL・SQLite は未確認）
-- ブラウザは Chromium 系で確認（Firefox・Safari は未確認）
-- 追加の gem は要りません
+- Redmine 6.0 or later (developed and checked on 6.1.5; the author is trying it in their own work on 7.0.2)
+- Checked with PostgreSQL (MySQL and SQLite are not checked)
+- Checked with Chromium-based browsers (Firefox and Safari are not checked)
+- No extra gems are needed
 
-## インストール
+## Installation
 
-プラグインを `<Redmine>/plugins/redmine_sequential_tasks/` に置き、マイグレーションを流して、Redmine を再起動します。置き方は、zip と git clone のどちらでも構いません。
+Put the plugin in `<Redmine>/plugins/redmine_sequential_tasks/`, run the migrations and restart Redmine. Either a zip or a git clone will do.
 
-**zip で**: [Releases](https://github.com/yoohey/redmine_sequential_tasks/releases) の zip（`redmine_sequential_tasks-<版>.zip`）を使います。zip には、マニュアルの画像は入っていません。
-
-```sh
-cd <Redmine>/plugins
-unzip redmine_sequential_tasks-<版>.zip          # plugins/redmine_sequential_tasks/ ができる
-```
-
-**git clone で**: このリポジトリの main は、リリースのときだけ更新します。版を決めて入れるなら、タグを指定します（マニュアルの画像と git の履歴も入るので、50MB ほどになります。zip は 310KB）。
+**From a zip**: use the zip on [Releases](https://github.com/yoohey/redmine_sequential_tasks/releases) (`redmine_sequential_tasks-<version>.zip`). The zip does not include the images of the manual.
 
 ```sh
 cd <Redmine>/plugins
-git clone --branch v0.12.0 https://github.com/yoohey/redmine_sequential_tasks.git    # フォルダ名は redmine_sequential_tasks のまま
+unzip redmine_sequential_tasks-<version>.zip          # creates plugins/redmine_sequential_tasks/
 ```
 
-zip・git clone のどちらのあとも、次を流して Redmine を再起動します。
+**With git clone**: the main branch of this repository is updated only at releases. To install a given version, name its tag (the images of the manual and the git history come along, about 50 MB; the zip is 310 KB).
+
+```sh
+cd <Redmine>/plugins
+git clone --branch v0.12.0 https://github.com/yoohey/redmine_sequential_tasks.git    # keep the folder name redmine_sequential_tasks
+```
+
+After either of them, run the following and restart Redmine.
 
 ```sh
 cd <Redmine>
 bundle exec rake redmine:plugins:migrate RAILS_ENV=production
 ```
 
-**Docker（公式の `redmine` イメージ）で**: 参考です。プラグインを手元に置いてコンテナの `/usr/src/redmine/plugins/` に見せ、環境変数 `REDMINE_PLUGINS_MIGRATE` を付けると、起動のときにイメージがマイグレーションを流します（作者の開発環境と同じ形です）。
+**With Docker (the official `redmine` image)**: for reference. Keep the plugin on the host, show it to the container at `/usr/src/redmine/plugins/`, and set the environment variable `REDMINE_PLUGINS_MIGRATE`: the image then runs the migrations when it starts (the same setup as the author's development environment).
 
 ```sh
 mkdir -p plugins
@@ -74,27 +74,27 @@ git clone --branch v0.12.0 https://github.com/yoohey/redmine_sequential_tasks.gi
 ```
 
 ```yaml
-# compose.yaml の redmine のサービスに足す
+# add to the redmine service in compose.yaml
 services:
   redmine:
     image: redmine:6.1.5
     environment:
-      REDMINE_PLUGINS_MIGRATE: "1"    # 起動のときに redmine:plugins:migrate を流す
+      REDMINE_PLUGINS_MIGRATE: "1"    # runs redmine:plugins:migrate when the container starts
     volumes:
       - ./plugins/redmine_sequential_tasks:/usr/src/redmine/plugins/redmine_sequential_tasks
 ```
 
-`docker compose up -d` でコンテナを作り直せば使えます（下の `migrate` と再起動は要りません）。自前の Dockerfile でプラグインを `COPY` している場合は、`docker compose build` してから作り直します。
+Recreate the container with `docker compose up -d` and it is ready (the `migrate` and the restart above are not needed). If your own Dockerfile `COPY`s the plugins in, run `docker compose build` before recreating it.
 
-入れたあとは、次の3つで使い始められます（詳しくはマニュアルの第2章）。
+After installing, three steps get you started (chapter 2 of the manual has the details):
 
-1. 管理 → 「シーケンシャルタスク設定」で、トラッカーの工程（ステータスの順・標準日数・色）を決める
-2. プロジェクトの設定 → モジュールで「シーケンシャルタスク」を有効にする
-3. そのトラッカーでチケットを作り、プロジェクトメニューの「シーケンシャルタスク」を開く
+1. In Administration → "Sequential Tasks Settings", set the stages of a tracker (the order of statuses, the standard days and the colors)
+2. In the project's Settings → Modules, switch on "Sequential tasks"
+3. Create an issue of that tracker and open "Sequential Tasks" in the project menu
 
-更新は、zip なら新しい版でフォルダを置き換え、git clone なら `git fetch --tags && git checkout v<新しい版>` のあと、上の `migrate` を流して再起動します。取り外しを含め、手順はマニュアル（第12章）にあります。
+To update: with a zip, replace the folder with the new version; with git clone, run `git fetch --tags && git checkout v<new version>`. Then run the `migrate` above and restart. The manual (chapter 12) has the steps, removal included.
 
-## 変更履歴とライセンス
+## Changelog and license
 
-- 変更履歴: [CHANGELOG.md](CHANGELOG.md)
-- ライセンス: GNU General Public License v2.0 またはそれ以降の版（Redmine 本体と同じ）。全文は [LICENSE](LICENSE)
+- Changelog: [CHANGELOG.en.md](CHANGELOG.en.md) ([日本語](CHANGELOG.md))
+- License: GNU General Public License v2.0 or any later version (the same as Redmine). The full text is in [LICENSE](LICENSE)

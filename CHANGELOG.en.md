@@ -74,7 +74,7 @@ No database changes. Replace `plugins/redmine_sequential_tasks/` and restart Red
 
 ## 0.9.0 (2026-11-16)
 
-The first public release. For all the features, see the [README](README.en.md) and the [manual](docs/MANUAL.en.md). The changes since 0.8.0 are:
+The first public release. For all the features, see the [README](README.md) and the [manual](docs/MANUAL.en.md). The changes since 0.8.0 are:
 
 ### New
 
