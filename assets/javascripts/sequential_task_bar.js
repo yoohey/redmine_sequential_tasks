@@ -8,7 +8,6 @@
 (function () {
   'use strict';
 
-  var STAGE_DAY_PX = 10; // each day after the first adds this much to a stage box
   var D = window.SqDates;
 
   function $(id) { return document.getElementById(id); }
@@ -45,30 +44,9 @@
     return !checked || checked.value === 'fixed_due'; // without a switch (one adjustable stage) the server pushes
   }
 
-  // ---- the width of each box: its own no-wrap width + STAGE_DAY_PX x (days - 1) -------------------
+  // ---- the lengths of the boxes: SqBarLayout (110px for the first day, 10px for each later calendar day) -------
 
-  function measureBases() {
-    var b = bar();
-    if (!b) return;
-    var list = segs();
-    var was = editing();
-    function widths(on) {
-      b.classList.toggle('sq-bamboo-bar-editing', on);
-      each(list, function (seg) { seg.style.width = 'max-content'; });
-      return Array.prototype.map.call(list, function (seg) { return Math.ceil(seg.getBoundingClientRect().width); }); // written all, then read all
-    }
-    var plain = widths(false);
-    var edit = widths(true);
-    b.classList.toggle('sq-bamboo-bar-editing', was);
-    each(list, function (seg, i) { seg.setAttribute('data-base-px', Math.max(plain[i], edit[i])); });
-  }
-
-  function sizeSegs() {
-    each(segs(), function (seg) {
-      var base = parseInt(seg.getAttribute('data-base-px'), 10);
-      if (!isNaN(base)) seg.style.width = (base + STAGE_DAY_PX * (segDays(seg) - 1)) + 'px';
-    });
-  }
+  function layoutBar() { if (window.SqBarLayout) window.SqBarLayout.layout(bar(), calc(), D); }
 
   // ---- the preview while adjusting ---------------------------------------------------------------------------
 
@@ -95,8 +73,6 @@
     if (!b) return;
     var startInput = $('stage-start-input');
     var newStart = (startInput && !startInput.disabled && startInput.value) ? c.next(D.dayNumber(startInput.value)) : null;
-    var startPill = document.querySelector('#stage-start-pill .stage-start-date');
-    if (startPill && newStart !== null) startPill.textContent = D.mmdd(newStart);
 
     var all = Array.prototype.slice.call(segs());
     var adjustable = all.filter(function (seg) { return seg.getAttribute('data-fixed') === '0'; });
@@ -128,15 +104,19 @@
         var seg = stages[i].seg;
         var unit = seg.querySelector('.stage-days-unit'); // "working days" or "days"
         if (unit) unit.textContent = b.getAttribute(stages[i].all ? 'data-t-all-days' : 'data-t-working');
-        var pill = document.querySelector('#stage-plan-pill-' + p.id + ' .stage-plan-date');
-        if (pill) pill.textContent = D.mmdd(p.end);
+        // the box's dates for its length, and the start day in the label under its node
+        seg.setAttribute('data-plan-start', D.ymd(p.start));
+        seg.setAttribute('data-plan-end', D.ymd(p.end));
+        var node = window.SqBarLayout && window.SqBarLayout.nodeOf(seg);
+        var plan = node && node.querySelector('.sqb-node-plan');
+        if (plan) plan.textContent = D.mmdd(p.start);
         lastEnd = p.end;
       });
     }
     if (lastEnd !== null) {
       var total = $('preview-total-due-date');
       if (total) total.textContent = D.slashed(lastEnd);
-      var due = document.querySelector('#stage-due-pill .stage-due-date');
+      var due = document.querySelector('#sq-bamboo-bar .sqb-due-date');
       if (due) due.textContent = D.mmdd(lastEnd);
     }
 
@@ -149,7 +129,7 @@
     if (save) save.disabled = !fits;
     var why = $('stage-cannot-fit');
     if (why) why.hidden = fits;
-    sizeSegs();
+    layoutBar();
   }
 
   // ---- opening, cancelling, the mode ------------------------------------------------------------------------
@@ -317,14 +297,24 @@
     if (!input) return;
     startPair(input);
     var days = intOf(input.value, 1);
-    dragging = { input: input, startX: e.clientX, startDays: days, lastDays: days };
+    var start = D.dayNumber(seg.getAttribute('data-plan-start') || seg.getAttribute('data-start'));
+    // the box shows `span` calendar days (up to the next stage); the pointer moves its right end by days of 10px
+    dragging = { input: input, seg: seg, startX: e.clientX, start: start, span: parseInt(seg.getAttribute('data-span'), 10) || days,
+                 startDays: days, lastDays: days };
     try { handle.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic event */ }
     e.preventDefault();
   });
 
   document.addEventListener('pointermove', function (e) {
     if (!dragging) return;
-    var days = Math.max(dragging.startDays + Math.round((e.clientX - dragging.startX) / STAGE_DAY_PX), 1); // the edge follows the pointer
+    // the edge follows the pointer: the last calendar day it reaches is the end (back to a working day, unless the
+    // stage counts every day), and the days are counted again the stage's way
+    var c = calc();
+    var all = segAllDays(dragging.seg);
+    var n = Math.max(dragging.span + Math.round((e.clientX - dragging.startX) / window.SqBarLayout.DAY), 1);
+    var end = dragging.start + n - 1;
+    if (!all) { while (end > dragging.start && !c.isWorking(end)) end--; }
+    var days = Math.max(c.daysBetween(dragging.start, end, all), 1);
     if (fixedDueMode() && pair && pair.input === dragging.input) days = Math.min(days, pair.total - 1);
     if (days === dragging.lastDays) return; // nothing to redraw until a whole day changes
     dragging.lastDays = days;
@@ -339,11 +329,10 @@
 
   function init() {
     if (!bar()) return;
-    measureBases();
-    sizeSegs();
+    layoutBar();
   }
 
   init(); // the script comes after the bar and its stylesheet
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(init); // again once the fonts are in
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (window.SqBarLayout && bar()) window.SqBarLayout.fitLabels(bar()); }); // the labels again once the fonts are in
   window.SqStageBar = { open: function () { setOpen(true); }, close: function () { setOpen(false); }, recalc: recalc, fits: function () { return fits; } }; // (for tests and measurements)
 })();

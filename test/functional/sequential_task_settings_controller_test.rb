@@ -4,6 +4,26 @@ require File.expand_path('../../../../../test/test_helper', __FILE__)
 
 # Tracker settings screen (admin). Redmine fixtures: user 1 is the admin; statuses 1 New, 2 Assigned, 3 Resolved.
 class SequentialTaskSettingsControllerTest < Redmine::ControllerTest
+  # The bamboo look is kept back behind SEQUENTIAL_TASKS_BAMBOO; these tests are about it, so it is switched on here
+  def with_bamboo_switch(value)
+    was = ENV['SEQUENTIAL_TASKS_BAMBOO']
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = value
+    yield
+  ensure
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = was
+  end
+
+  def before_setup
+    super
+    @bamboo_switch_was = ENV['SEQUENTIAL_TASKS_BAMBOO']
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = '1'
+  end
+
+  def after_teardown
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = @bamboo_switch_was
+    super
+  end
+
   tests SequentialTaskSettingsController
 
   def setup
@@ -107,7 +127,7 @@ class SequentialTaskSettingsControllerTest < Redmine::ControllerTest
   def test_the_edit_screen_has_the_preview_of_the_stage_flow
     get :edit, params: { id: 1 }
     assert_select '#sq-preview[data-days][data-empty]', 1
-    assert_select '#sq-preview-style button', 3 # the three looks to choose from
+    assert_select '#sq-preview-style button', 4 # the four looks to choose from (light, subtle, bold, bamboo)
   end
 
   def test_the_list_checkbox_switches_a_tracker_off_and_on
@@ -155,5 +175,46 @@ class SequentialTaskSettingsControllerTest < Redmine::ControllerTest
     palette = SequentialTaskStep::PALETTE
     assert_equal palette.size, palette.uniq.size
     assert_not_includes palette, '#ef4444'
+  end
+
+  def test_the_bamboo_choices_are_saved_with_the_form_and_kept_under_another_look
+    put :update, params: { id: 1, enabled: '1', bar_style: 'bamboo', bamboo_base: 'green', bamboo_done: 'char', bamboo_top: 'shoot',
+                           steps: [{ status_id: 1, default_duration_days: 1 }] }
+    @setting.reload
+    assert_equal %w[bamboo green char shoot], [@setting.bar_style, @setting.bamboo_base, @setting.bamboo_done, @setting.bamboo_top]
+    put :update, params: { id: 1, enabled: '1', bar_style: 'bold', bamboo_base: 'green', bamboo_done: 'char', bamboo_top: 'shoot',
+                           steps: [{ status_id: 1, default_duration_days: 1 }] }
+    assert_equal %w[bold char], [@setting.reload.bar_style, @setting.bamboo_done], 'the choices come back with bamboo'
+  end
+
+  def test_unknown_bamboo_choices_become_their_defaults
+    put :update, params: { id: 1, enabled: '1', bar_style: 'bamboo', bamboo_base: 'gold', bamboo_done: 'ash', bamboo_top: 'pine',
+                           steps: [{ status_id: 1, default_duration_days: 1 }] }
+    @setting.reload
+    assert_equal %w[stage dry none], [@setting.bamboo_base, @setting.bamboo_done, @setting.bamboo_top]
+  end
+
+  def test_the_edit_screen_hides_bamboo_without_the_switch
+    @setting.update!(bar_style: 'bamboo')
+    with_bamboo_switch(nil) do
+      get :edit, params: { id: 1 }
+      assert_select '#sq-preview-style button[data-style=bamboo]', 0
+      assert_select '#sq-bamboo-options', 0
+      assert_select 'input#bar_style[value=bold]', 1, 'a tracker set to bamboo shows the default look'
+      post :update, params: { id: 1, bar_style: 'bamboo' }
+      assert_equal 'bold', @setting.reload.bar_style, 'bamboo cannot be chosen'
+    end
+  end
+
+  def test_the_edit_screen_offers_bamboo_and_its_choices
+    @setting.update!(bar_style: 'bamboo', bamboo_done: 'char', bamboo_top: 'kadomatsu')
+    get :edit, params: { id: 1 }
+    assert_select '#sq-preview-style button[data-style=bamboo]'
+    assert_select '#sq-bamboo-options input[type=radio][name=bamboo_base]', 2
+    assert_select '#sq-bamboo-options input[type=radio][name=bamboo_done]', 3
+    assert_select '#sq-bamboo-options input[type=radio][name=bamboo_top]', 3
+    assert_select 'input[name=bamboo_done][value=char][checked]'
+    assert_select 'input[name=bamboo_top][value=kadomatsu][checked]'
+    assert_select 'input[name=bamboo_base][value=stage][checked]'
   end
 end

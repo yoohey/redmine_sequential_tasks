@@ -20,6 +20,15 @@ class SequentialTaskBarAdjustFormTest < Redmine::ControllerTest
     days.each_with_index { |d, i| @setting.steps.create!(status_id: [1, 2, 3][i], position: i + 1, default_duration_days: d) }
   end
 
+  def test_the_late_badge_names_the_late_stage_first
+    # still in the first stage (New) while by the plan it should be in the second (Assigned): the badge's subject is
+    # the stage that is late, the same one as the red box
+    steps(2, 10, 10)
+    issue = Issue.generate!(project_id: 1, tracker_id: 1, status_id: 1, start_date: Date.today - 5)
+    get :show, params: { id: issue.id }
+    assert_select '#sq-stage-timeline .sqb-diff-behind', text: /\A⚠️ "New" is \d+ days late \(by the plan it should be in "Assigned" now\)\z/
+  end
+
   def test_the_floating_window_keeps_itself_through_the_forms
     steps(3, 3, 3)
     issue = Issue.generate!(project_id: 1, tracker_id: 1, status_id: 1)
@@ -79,15 +88,23 @@ class SequentialTaskBarAdjustFormTest < Redmine::ControllerTest
     assert_select '.stage-slack-note', 1
   end
 
-  def test_the_callouts_at_the_start_the_boundaries_and_the_due_date
+  # Under each box's left end, a label: the day the stage starts (plan; actual once it started) and its name; the
+  # due date under the right end. The names are not in the boxes, so a box's length never depends on its name.
+  def test_the_labels_under_the_nodes_and_the_due_date
     steps(3, 3, 3)
     issue = Issue.generate!(project_id: 1, tracker_id: 1, status_id: 1)
-    first = issue.issue_stages.order(:position).first
+    stages = issue.issue_stages.order(:position).to_a
     get :show, params: { id: issue.id }
 
-    assert_select '#sq-bamboo-bar #stage-start-pill .stage-start-date', text: RedmineSequentialTasks::DateFormat.short(first.planned_start_date)
-    assert_select "#stage-plan-pill-#{first.id} .stage-plan-date"
-    assert_select '#sq-bamboo-bar #stage-due-pill .stage-due-date'
+    assert_select '#sq-bamboo-bar .sqb-node', 3
+    assert_select '#sq-bamboo-bar .stage-drag-seg + .sqb-node', 3 # right after its box (the script places it)
+    assert_select '#sq-bamboo-bar .sqb-node-plan', text: RedmineSequentialTasks::DateFormat.short(stages[1].planned_start_date)
+    assert_select '#sq-bamboo-bar .sqb-node-name', text: stages[1].status.name
+    assert_select '#sq-bamboo-bar .stage-drag-seg .sqb-stage-name', 0
+    assert_select '#sq-bamboo-bar .sqb-due .sqb-due-date'
+    assert_select '#sq-bamboo-bar .sqb-pill', 0 # no date callouts above the bar any more
+    # the dates each box's length comes from
+    assert_select "#sq-bamboo-bar .stage-drag-seg[data-start='#{stages[2].planned_start_date}'][data-end='#{stages[2].planned_end_date}']"
   end
 
   def test_the_boxes_carry_the_days_and_the_look_of_the_project_timeline

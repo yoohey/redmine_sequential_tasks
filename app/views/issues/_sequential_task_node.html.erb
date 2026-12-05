@@ -1,0 +1,21 @@
+<%# The label of a stage: under its node (its left end) an arrow up to it and the day it starts (planned; actual and
+    the difference once it has started); the stage's name is placed above the box (by CSS, outside the box like the
+    dates, so it reads the same on any stage color).
+    Locals: name, planned (Date or nil), actual (Date or nil), with_actual (false: no actual line, for an issue not
+    created yet). %>
+<% diff = (actual && planned) ? (actual - planned).to_i : nil %>
+<div class="sqb-node">
+  <div class="sqb-node-arrow" aria-hidden="true">↑</div>
+  <div class="sqb-node-body">
+    <div class="sqb-node-name"><%= name %></div>
+    <div class="sqb-node-dates">
+      <div><%= l('sequential_tasks.table.planned_label') %> <span class="sqb-node-plan"><%= planned ? RedmineSequentialTasks::DateFormat.short(planned) : '-' %></span></div>
+      <% if local_assigns.fetch(:with_actual, true) == false %>
+      <% elsif actual %>
+        <div class="sqb-node-actual<%= ' sqb-late' if diff && diff > 0 %>"><%= l('sequential_tasks.table.actual_label') %> <%= RedmineSequentialTasks::DateFormat.short(actual) %><% if diff && diff != 0 %> <span class="sqb-node-diff">(<%= l('sequential_tasks.state.diff_days', diff: diff > 0 ? "+#{diff}" : diff) %>)</span><% end %></div>
+      <% else %>
+        <div class="sqb-node-none"><%= l('sequential_tasks.issue_bar.actual_not_yet') %></div>
+      <% end %>
+    </div>
+  </div>
+</div>

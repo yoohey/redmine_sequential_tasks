@@ -13,11 +13,9 @@
 
   if (window.SqNewPlan) { window.SqNewPlan.init(); return; }
 
-  var STAGE_DAY_PX = 10; // each day after the first adds this much to a stage box (as on the issue page)
   var D = window.SqDates;
 
   function $(id) { return document.getElementById(id); }
-  function each(list, fn) { Array.prototype.forEach.call(list, fn); }
   function root() { var r = $('sq-stage-timeline'); return r && r.classList.contains('sq-new-plan') ? r : null; }
   function segs() { var r = root(); return r ? r.querySelectorAll('.stage-drag-seg') : []; }
   function field(id) { var f = $(id); return f && !f.disabled && !f.readOnly ? f : null; }
@@ -46,21 +44,9 @@
     return c.next(D.dayNumber(value));
   }
 
-  // ---- the width of each box: its own no-wrap width + STAGE_DAY_PX x (days - 1) -------------------
+  // ---- the lengths of the boxes: SqBarLayout, as on the issue page ----------------------------------------
 
-  function measureBases() {
-    var list = segs();
-    each(list, function (seg) { seg.style.width = 'max-content'; });
-    var widths = Array.prototype.map.call(list, function (seg) { return Math.ceil(seg.getBoundingClientRect().width); });
-    each(list, function (seg, i) { seg.setAttribute('data-base-px', widths[i]); });
-  }
-
-  function sizeSegs() {
-    stages().forEach(function (st) {
-      var base = parseInt(st.seg.getAttribute('data-base-px'), 10);
-      if (!isNaN(base)) st.seg.style.width = (base + STAGE_DAY_PX * (intOf(st.input.value, 1) - 1)) + 'px';
-    });
-  }
+  function layoutBar() { var r = root(); if (r && window.SqBarLayout) window.SqBarLayout.layout(r.querySelector('#sq-bamboo-bar'), calc(), D); }
 
   // ---- the plan --------------------------------------------------------------------------------------------
 
@@ -73,12 +59,13 @@
     list.forEach(function (st) { days[st.id] = intOf(st.input.value, 1); });
     var plan = c.layout(list, startDay(c), days);
     var r = root();
-    var startPill = r.querySelector('#stage-start-pill .stage-start-date');
-    if (startPill && plan.length) startPill.textContent = D.mmdd(plan[0].start);
     plan.forEach(function (p, i) {
       var seg = list[i].seg;
-      var pill = seg.querySelector('.sqb-pill-boundary .stage-plan-date');
-      if (pill) pill.textContent = D.mmdd(p.end);
+      seg.setAttribute('data-plan-start', D.ymd(p.start));
+      seg.setAttribute('data-plan-end', D.ymd(p.end));
+      var node = window.SqBarLayout && window.SqBarLayout.nodeOf(seg);
+      var label = node && node.querySelector('.sqb-node-plan');
+      if (label) label.textContent = D.mmdd(p.start);
       seg.querySelector('.stage-days-unit').textContent = r.getAttribute(list[i].all ? 'data-t-all-days' : 'data-t-working') ||
         seg.querySelector('.stage-days-unit').textContent;
     });
@@ -86,7 +73,7 @@
     if (end !== null) {
       var total = $('preview-total-due-date');
       if (total) total.textContent = D.slashed(end);
-      var duePill = r.querySelector('#stage-due-pill .stage-due-date');
+      var duePill = r.querySelector('.sqb-due-date');
       if (duePill) duePill.textContent = D.mmdd(end);
       var due = field('issue_due_date');
       if (fillDue && due) due.value = D.ymd(end);
@@ -96,7 +83,7 @@
     if (why) why.hidden = ok;
     var total2 = $('preview-total-due-date');
     if (total2) total2.style.color = ok ? '' : '#dc2626';
-    sizeSegs();
+    layoutBar();
   }
 
   // The due date field changed by hand: the last stage ends on it ("due date first", as after the creation)
@@ -143,21 +130,31 @@
     }
   });
 
-  var dragging = null; // { input, startX, startDays, lastDays }
+  var dragging = null; // { input, seg, startX, start, span, lastDays }
 
   document.addEventListener('pointerdown', function (e) {
     var handle = e.target.closest && e.target.closest('.stage-drag-handle');
     if (!handle || !inBar(handle)) return;
-    var input = handle.closest('.stage-drag-seg').querySelector('.stage-duration-input');
+    var seg = handle.closest('.stage-drag-seg');
+    var input = seg.querySelector('.stage-duration-input');
     var days = intOf(input.value, 1);
-    dragging = { input: input, startX: e.clientX, startDays: days, lastDays: days };
+    // the box shows `span` calendar days (up to the next stage); the pointer moves its right end by days
+    dragging = { input: input, seg: seg, startX: e.clientX, start: D.dayNumber(seg.getAttribute('data-plan-start') || seg.getAttribute('data-start')),
+                 span: parseInt(seg.getAttribute('data-span'), 10) || days, lastDays: days };
     try { handle.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic event */ }
     e.preventDefault();
   });
 
   document.addEventListener('pointermove', function (e) {
     if (!dragging) return;
-    var days = intOf(dragging.startDays + Math.round((e.clientX - dragging.startX) / STAGE_DAY_PX), 1);
+    // the last calendar day the edge reaches is the end (back to a working day unless every day counts); the days are
+    // counted again the stage's way
+    var c = calc();
+    var all = dragging.seg.querySelector('.stage-all-days').checked;
+    var n = Math.max(dragging.span + Math.round((e.clientX - dragging.startX) / window.SqBarLayout.DAY), 1);
+    var end = dragging.start + n - 1;
+    if (!all) { while (end > dragging.start && !c.isWorking(end)) end--; }
+    var days = intOf(c.daysBetween(dragging.start, end, all), 1);
     if (days === dragging.lastDays) return; // nothing to redraw until a whole day changes
     dragging.lastDays = days;
     dragging.input.value = days;
@@ -172,12 +169,11 @@
   function init() {
     var r = root();
     if (!r) return;
-    measureBases();
     // A new form (also a copy): the due date field is the end of the standard plan. A rebuilt form keeps both as sent.
     recalc(r.getAttribute('data-fill-due') === '1');
   }
 
   init();
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (root()) { measureBases(); sizeSegs(); } });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { var r = root(); if (r && window.SqBarLayout) window.SqBarLayout.fitLabels(r.querySelector('#sq-bamboo-bar')); });
   window.SqNewPlan = { init: init, recalc: recalc };
 })();

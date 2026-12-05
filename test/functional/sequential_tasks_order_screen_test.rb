@@ -4,6 +4,26 @@ require File.expand_path('../../../../../test/test_helper', __FILE__)
 
 # sort kinds, the order of siblings on the screens, and the reorder mode switch.
 class SequentialTasksOrderScreenTest < Redmine::ControllerTest
+  # The bamboo look is kept back behind SEQUENTIAL_TASKS_BAMBOO; these tests are about it, so it is switched on here
+  def with_bamboo_switch(value)
+    was = ENV['SEQUENTIAL_TASKS_BAMBOO']
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = value
+    yield
+  ensure
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = was
+  end
+
+  def before_setup
+    super
+    @bamboo_switch_was = ENV['SEQUENTIAL_TASKS_BAMBOO']
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = '1'
+  end
+
+  def after_teardown
+    ENV['SEQUENTIAL_TASKS_BAMBOO'] = @bamboo_switch_was
+    super
+  end
+
   tests SequentialTasksController
 
   def setup
@@ -197,5 +217,18 @@ class SequentialTasksOrderScreenTest < Redmine::ControllerTest
     matrix_cell = css_select("tr[data-id='#{@a.id}'] td.sq-c-issue .sq-ib > *").map { |n| n['class'] }
     assert_equal timeline_cell, matrix_cell
     assert_select "tr[data-id='#{@a.id}'] td.sq-c-state .sq-sb"
+  end
+
+  def test_a_bamboo_row_carries_its_choices_and_its_top
+    SequentialTaskSetting.find_by(tracker_id: 1).update!(bar_style: 'bamboo', bamboo_top: 'kadomatsu')
+    index
+    assert_select 'tr.issue-row.sq-style-bamboo.sq-bb-dry.sq-bb-kado'
+    assert_select "tr.issue-row a.sq-subj[href$='/issues/#{@a.id}']" do |a|
+      row = a.first.ancestors('tr').first
+      assert_equal 1, row.css('.sq-bar.sq-bar-top').size, 'one top per stem'
+    end
+    SequentialTaskSetting.find_by(tracker_id: 1).update!(bar_style: 'bold')
+    index
+    assert_select '.sq-bar.sq-bar-top', 0, 'the marks of the stem only on bamboo rows'
   end
 end

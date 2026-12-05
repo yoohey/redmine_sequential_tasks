@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 40">
+  <!-- A node of the bamboo, drawn at the right end of a stage (the base is on the left).
+       Only black and white with transparency, so it sits on any stage color. Scaled to the height of the bar. -->
+  <defs>
+    <linearGradient id="powder" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity=".5"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0" stop-color="#000" stop-opacity=".45"/>
+      <stop offset=".22" stop-color="#000" stop-opacity=".12"/>
+      <stop offset=".45" stop-color="#fff" stop-opacity=".6"/>
+      <stop offset=".62" stop-color="#fff" stop-opacity=".15"/>
+      <stop offset=".85" stop-color="#000" stop-opacity=".3"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".6"/>
+    </linearGradient>
+    <linearGradient id="round" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#000" stop-opacity=".35"/>
+      <stop offset=".3" stop-color="#000" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#000" stop-opacity="0"/>
+      <stop offset="1" stop-color="#000" stop-opacity=".4"/>
+    </linearGradient>
+  </defs>
+  <!-- the white powder just below the node -->
+  <rect x="0" y="2" width="9" height="36" fill="url(#powder)"/>
+  <!-- the ring: a little wider in the middle, as it swells around the stem -->
+  <path d="M9.2 0 Q8.2 20 9.2 40 L16 40 L16 0 Z" fill="url(#ring)"/>
+  <path d="M9.2 0 Q8.2 20 9.2 40 L16 40 L16 0 Z" fill="url(#round)"/>
+  <!-- the thin dark groove where the next stage begins -->
+  <rect x="15" y="0" width="1" height="40" fill="#000" fill-opacity=".55"/>
+</svg>

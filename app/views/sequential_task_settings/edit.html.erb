@@ -23,8 +23,25 @@
       <button type="button" data-style="light"><%= l('sequential_tasks.settings.preview_light') %></button>
       <button type="button" data-style="subtle"><%= l('sequential_tasks.settings.preview_chips') %></button>
       <button type="button" data-style="bold"><%= l('sequential_tasks.settings.preview_bars') %></button>
+      <% if RedmineSequentialTasks::BarStyle.bamboo_enabled? %>
+      <button type="button" data-style="bamboo"><%= l('sequential_tasks.settings.preview_bamboo') %></button>
+      <% end %>
     </span>
   </div>
+  <% if RedmineSequentialTasks::BarStyle.bamboo_enabled? %>
+  <%# The choices of the bamboo look: shown while "bamboo" is chosen, saved with the form in any case %>
+  <div id="sq-bamboo-options" class="sq-bamboo-options">
+    <% RedmineSequentialTasks::BarStyle::BAMBOO.each do |column, values| %>
+      <fieldset class="sq-bamboo-choice">
+        <legend><%= l("sequential_tasks.settings.#{column}") %></legend>
+        <% current = RedmineSequentialTasks::BarStyle.normalize_bamboo(column, @setting[column]) %>
+        <% values.each do |value| %>
+          <span class="sq-bamboo-option"><%= radio_button_tag column, value, current == value, class: 'sq-bamboo-radio' %> <%= label_tag "#{column}_#{value}", l("sequential_tasks.settings.#{column}_#{value}") %></span>
+        <% end %>
+      </fieldset>
+    <% end %>
+  </div>
+  <% end %>
   <div id="sq-root"><div id="sq-preview" data-days="<%= l('sequential_tasks.settings.days', days: '__N__') %>" data-empty="<%= l('sequential_tasks.settings.preview_empty') %>"></div></div>
 
   <table id="steps-table" class="list">

@@ -58,7 +58,8 @@
 
     if is_behind
       if expected_stage && current_stage.position < expected_stage.position
-        diff_text = l('sequential_tasks.issue_bar.behind_expected', stage: expected_stage.status&.name, days: days_behind)
+        # the late stage (the red box) is the subject, so the words and the box name the same stage
+        diff_text = l('sequential_tasks.issue_bar.behind_expected', current: current_stage.status&.name, stage: expected_stage.status&.name, days: days_behind)
       else
         diff_text = l('sequential_tasks.issue_bar.over_end', stage: current_stage.status&.name, days: days_behind)
       end
@@ -160,7 +161,9 @@
   <% open_group = adjustable_stages.size > 1 %>
   <%= form_tag(issue_sequential_task_stages_path(@issue.id), method: :put, id: 'sequential-task-stage-edit-form') do %>
     <%= hidden_field_tag :sq_float, '1', id: nil if params[:sq_float] == '1' %>
-    <div id="sq-bamboo-bar" data-orig-due="<%= stages.last&.planned_end_date&.strftime('%Y-%m-%d') %>" data-t-working="<%= l('sequential_tasks.issue_bar.working_days') %>" data-t-all-days="<%= l('sequential_tasks.issue_bar.all_days_unit') %>" class="sq-style-<%= RedmineSequentialTasks::BarStyle.normalize(setting.bar_style) %>">
+    <%# a schedule wider than the frame scrolls here, not the whole page body %>
+    <div class="sqb-scroll">
+    <div id="sq-bamboo-bar" data-orig-due="<%= stages.last&.planned_end_date&.strftime('%Y-%m-%d') %>" data-t-working="<%= l('sequential_tasks.issue_bar.working_days') %>" data-t-all-days="<%= l('sequential_tasks.issue_bar.all_days_unit') %>" class="<%= RedmineSequentialTasks::BarStyle.css_classes(setting) %>">
       <%# A stage of zero days gets no box, as on the project's timeline; it is never adjustable %>
       <% shown_stages = stages.reject { |s| s.respond_to?(:zero_day) && s.zero_day } %>
       <% shown_stages.each_with_index do |stage, idx|
@@ -179,32 +182,34 @@
            base_color = SequentialTaskStep::DEFAULT_COLOR unless base_color.to_s.match?(SequentialTaskStep::COLOR_FORMAT) # it goes into style attributes
 
            # The same state classes and colors as the bars of the project's timeline (sequential_tasks.css)
-           bar_kind, glyph, badge_text =
-             if is_skipped then ['skipped', '- ', l('sequential_tasks.state.skipped')]
-             elsif is_delayed then ['delayed', '⚠️ ', l('sequential_tasks.state.delayed', days: days_behind)]
-             elsif is_done then ['done', '✓ ', l('sequential_tasks.state.closed')]
-             elsif is_cur then ['cur', '▶ ', l('sequential_tasks.state.current')]
-             else ['future', '', l('sequential_tasks.state.planned')]
+           bar_kind, badge_text =
+             if is_skipped then ['skipped', l('sequential_tasks.state.skipped')]
+             elsif is_delayed then ['delayed', l('sequential_tasks.state.delayed', days: days_behind)]
+             elsif is_done then ['done', l('sequential_tasks.state.closed')]
+             elsif is_cur then ['cur', l('sequential_tasks.state.current')]
+             else ['future', l('sequential_tasks.state.planned')]
              end
+           # the day it started: once it has (not a planned stage before the start date)
+           actual_start_d = (stage.actual_start_at && !summary.not_started_stage?(stage)) ? RedmineSequentialTasks::UserTime.date_of(stage.actual_start_at) : nil
       %>
         <% if open_group && stage.id == first_adjustable_id %>
           <div id="stage-adjustable-group">
         <% end %>
-        <!-- Stage Box: its own no-wrap width + 10px per day after the first (set by sequential_task_bar.js) -->
-        <div class="stage-drag-seg sq-bar-<%= bar_kind %>" data-stage-id="<%= stage.id %>" data-all-days="<%= stage.all_days? ? '1' : '0' %>" data-fixed="<%= is_adjustable_box ? '0' : '1' %>" data-slack="<%= is_slack_box ? '1' : '0' %>"
+        <!-- Stage Box: 110px for its first day + 10px for each later calendar day up to the next stage, days off hatched
+             (sequential_bar_layout.js) -->
+        <div class="stage-drag-seg sq-bar-<%= bar_kind %><%= ' sq-bar-top' if idx == shown_stages.size - 1 && RedmineSequentialTasks::BarStyle.bamboo?(setting) %>" data-stage-id="<%= stage.id %>" data-all-days="<%= stage.all_days? ? '1' : '0' %>" data-fixed="<%= is_adjustable_box ? '0' : '1' %>" data-slack="<%= is_slack_box ? '1' : '0' %>"
              data-orig-duration="<%= box_days %>" data-start="<%= stage.planned_start_date&.strftime('%Y-%m-%d') %>" data-end="<%= stage.planned_end_date&.strftime('%Y-%m-%d') %>"
              style="--c: <%= base_color %>;">
           <% if editable_screen && is_adjustable_box %>
-            <%# no title: the browser's own tooltip would cover the date callouts above the bar; the grip, the
-                resize cursor and the hint under the controls already say what it does %>
+            <%# no title: the browser's own tooltip would cover the labels; the grip, the resize cursor and the hint
+                under the controls already say what it does %>
             <div class="stage-drag-handle<%= ' stage-drag-handle-slack' if is_slack_box %>" data-stage-id="<%= stage.id %>" role="separator" aria-orientation="vertical" aria-label="<%= l('sequential_tasks.stage_form.drag_hint') %>"
                  <%= raw ' style="visibility: hidden;"' if is_slack_box %>>
               <div class="stage-drag-grip"></div>
             </div>
           <% end %>
-          <!-- Stage Name & Badge -->
+          <!-- The state; the stage's name is in the label under the node, so a box's length never depends on it -->
           <div class="sqb-stage-head">
-            <span class="sqb-stage-name"><%= glyph %><%= st_name %></span>
             <span class="sq-stage-badge"><%= badge_text %></span>
           </div>
 
@@ -233,73 +238,9 @@
               <% end %>
           </div>
 
-          <!-- Start Marker at the left edge of the first box: planned start and actual start. Left-aligned
-               (its tick on the edge) so it does not stick out past the left of the box around the bar. -->
-          <% if idx.zero? %>
-            <%
-              start_planned_d = stage.planned_start_date
-              start_actual_d = summary.not_started_stage?(stage) ? nil : RedmineSequentialTasks::UserTime.date_of(stage.actual_start_at)
-              start_diff = (start_actual_d && start_planned_d) ? (start_actual_d - start_planned_d).to_i : nil
-            %>
-            <div id="stage-start-pill" class="sqb-pill">
-              <div class="sqb-pill-box">
-                <div class="sqb-pill-plan">
-                  <%= l('sequential_tasks.table.planned_label') %> <span class="stage-start-date"><%= start_planned_d ? RedmineSequentialTasks::DateFormat.short(start_planned_d) : '-' %></span>
-                </div>
-                <% if start_actual_d %>
-                  <div class="sqb-pill-actual<%= ' sqb-late' if start_diff && start_diff > 0 %>">
-                    <%= l('sequential_tasks.table.actual_label') %> <%= RedmineSequentialTasks::DateFormat.short(start_actual_d) %>
-                    <% if start_diff && start_diff > 0 %>
-                      <span class="sqb-pill-diff">(+<%= start_diff %>d)</span>
-                    <% elsif start_diff && start_diff < 0 %>
-                      <span class="sqb-pill-diff">(<%= start_diff %>d)</span>
-                    <% end %>
-                  </div>
-                <% else %>
-                  <div class="sqb-pill-none">
-                    <%= l('sequential_tasks.issue_bar.actual_not_yet') %>
-                  </div>
-                <% end %>
-              </div>
-              <div class="sqb-tick"></div>
-            </div>
-          <% end %>
-
-          <!-- Boundary Milestone Marker at the right edge of stage (between stages); live-updated while adjusting -->
-          <% if idx < shown_stages.size - 1 %>
-            <%
-              boundary_planned_d = stage.planned_end_date
-              boundary_actual_d = RedmineSequentialTasks::UserTime.date_of(stage.actual_end_at)
-
-              # Milestone variance (difference between planned and actual exit date)
-              diff_days = (boundary_actual_d && boundary_planned_d) ? (boundary_actual_d - boundary_planned_d).to_i : nil
-            %>
-            <div id="stage-plan-pill-<%= stage.id %>" class="sqb-pill sqb-pill-boundary">
-              <!-- Pill with Planned and Actual Dates Stacked -->
-              <div class="sqb-pill-box">
-                <div class="sqb-pill-plan">
-                  <%= l('sequential_tasks.table.planned_label') %> <span class="stage-plan-date"><%= boundary_planned_d ? RedmineSequentialTasks::DateFormat.short(boundary_planned_d) : '-' %></span>
-                </div>
-                <% if boundary_actual_d %>
-                  <div class="sqb-pill-actual<%= ' sqb-late' if diff_days && diff_days > 0 %>">
-                    <%= l('sequential_tasks.table.actual_label') %> <%= RedmineSequentialTasks::DateFormat.short(boundary_actual_d) %>
-                    <% if diff_days && diff_days > 0 %>
-                      <span class="sqb-pill-diff">(+<%= diff_days %>d)</span>
-                    <% elsif diff_days && diff_days < 0 %>
-                      <span class="sqb-pill-diff">(<%= diff_days %>d)</span>
-                    <% end %>
-                  </div>
-                <% else %>
-                  <div class="sqb-pill-none">
-                    <%= l('sequential_tasks.issue_bar.actual_not_yet') %>
-                  </div>
-                <% end %>
-              </div>
-              <!-- Downward pointing tick -->
-              <div class="sqb-tick"></div>
-            </div>
-          <% end %>
         </div>
+        <%# out of the box (a bamboo top's mask would cut it off): placed under the box's left end by the script %>
+        <%= render partial: 'issues/sequential_task_node', locals: { name: st_name, planned: stage.planned_start_date, actual: actual_start_d } %>
 
         <% if idx < shown_stages.size - 1 %>
           <!-- Small separator space between boxes -->
@@ -310,13 +251,12 @@
         <% end %>
       <% end %>
 
-      <!-- Due-date callout: lives outside the loop, pinned to the bar's own right edge; updated live while adjusting -->
-      <div id="stage-due-pill" class="sqb-pill">
-        <div class="sqb-pill-box">
-          <%= l('sequential_tasks.issue_bar.due_date') %>: <span class="stage-due-date"><%= @issue.due_date ? RedmineSequentialTasks::DateFormat.short(@issue.due_date) : (RedmineSequentialTasks::DateFormat.short(stages.last&.planned_end_date) || '-') %></span>
-        </div>
-        <div class="sqb-tick"></div>
+      <!-- The due date: under the bar's right end, going right (not over the last stage's label); updated while adjusting -->
+      <div class="sqb-due">
+        <div class="sqb-node-arrow" aria-hidden="true">↑</div>
+        <div class="sqb-due-box"><%= l('sequential_tasks.issue_bar.due_date') %>: <span class="sqb-due-date"><%= @issue.due_date ? RedmineSequentialTasks::DateFormat.short(@issue.due_date) : (RedmineSequentialTasks::DateFormat.short(stages.last&.planned_end_date) || '-') %></span></div>
       </div>
+    </div>
     </div>
 
     <% if editable_screen %>
@@ -429,6 +369,6 @@
 
   <%# The behavior (sizes of the boxes, adjusting): sequential_task_bar.js, with the shared date calculation; no inline
       script (review 2026-11-14). After the bar, so it can measure it. %>
-  <%= javascript_include_tag 'sequential_dates', 'sequential_task_bar', plugin: 'redmine_sequential_tasks' %>
+  <%= javascript_include_tag 'sequential_dates', 'sequential_bar_layout', 'sequential_task_bar', plugin: 'redmine_sequential_tasks' %>
 </div>
 <% end %>

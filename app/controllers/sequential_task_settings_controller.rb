@@ -11,7 +11,7 @@ class SequentialTaskSettingsController < ApplicationController
     @tracker = Tracker.find(params[:id])
     @setting = SequentialTaskSetting.find_or_initialize_by(tracker_id: @tracker.id)
     load_screen_data
-    @bar_style = @setting.bar_style
+    @bar_style = RedmineSequentialTasks::BarStyle.normalize(@setting.bar_style) # the bamboo look shows as the default while it is kept back
   end
 
   # Switches a tracker on or off from the list. A tracker with no stages cannot be switched on (nothing to lay out).
@@ -34,6 +34,10 @@ class SequentialTaskSettingsController < ApplicationController
 
     @setting.enabled = params[:enabled] == '1'
     @setting.bar_style = RedmineSequentialTasks::BarStyle.normalize(params[:bar_style]) # of this tracker
+    # the choices of the bamboo look, kept even when another look is chosen (they come back with bamboo)
+    RedmineSequentialTasks::BarStyle::BAMBOO.each_key do |column|
+      @setting[column] = RedmineSequentialTasks::BarStyle.normalize_bamboo(column, params[column]) if params.key?(column)
+    end
     rows = submitted_steps
     switched_off = @setting.enabled? && rows.empty? # a tracker with no stage cannot be on (nothing to lay out)
     @setting.enabled = false if switched_off
@@ -55,7 +59,7 @@ class SequentialTaskSettingsController < ApplicationController
   rescue ActiveRecord::RecordInvalid => e
     flash[:error] = e.message
     load_screen_data # what is stored (the failed save was rolled back)
-    @bar_style = @setting.bar_style
+    @bar_style = RedmineSequentialTasks::BarStyle.normalize(@setting.bar_style) # the bamboo look shows as the default while it is kept back
     render :edit
   end
 

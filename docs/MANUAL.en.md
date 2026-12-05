@@ -29,7 +29,7 @@ The screenshots were taken with made-up data (development and quality of a small
     - [3.2 Reading the bar (statuses and colors)](#32-reading-the-bar-statuses-and-colors)
     - [3.3 Adjusting the plan of each stage (behavior in detail)](#33-adjusting-the-plan-of-each-stage-behavior-in-detail)
     - [3.4 Using the "0-day wait (waiting to be picked up)" stage](#34-using-the-0-day-wait-waiting-to-be-picked-up-stage)
-    - [3.5 Switching a stage to "Count non-working days" (calendar days)](#35-switching-a-stage-to-count-non-working-days-calendar-days)
+    - [3.5 Switching a stage to "Days off too" (calendar days)](#35-switching-a-stage-to-days-off-too-calendar-days)
     - [3.6 Following a change of tracker](#36-following-a-change-of-tracker)
     - [3.7 Guards against mistakes (UI and accessibility)](#37-guards-against-mistakes-ui-and-accessibility)
   - [Chapter 4: Loose branches (branched tasks)](#chapter-4-loose-branches-branched-tasks)
@@ -152,15 +152,15 @@ Put it in Redmine's `plugins/` folder under the name `redmine_sequential_tasks`.
 ```bash
 cd /path/to/redmine/plugins
 # unpack the release zip (check that the folder is named redmine_sequential_tasks)
-unzip redmine_sequential_tasks-0.12.0.zip
+unzip redmine_sequential_tasks-0.13.0.zip
 ls -la redmine_sequential_tasks
 ```
 
-**With git clone**: the main branch of the public repository is updated only at releases. To install a given version, name its tag (`v0.12.0`, etc.). The images of the manual and the git history come along, about 50 MB (the zip is 310 KB).
+**With git clone**: the main branch of the public repository is updated only at releases. To install a given version, name its tag (`v0.13.0`, etc.). The images of the manual and the git history come along, about 50 MB (the zip is 340 KB).
 
 ```bash
 cd /path/to/redmine/plugins
-git clone --branch v0.12.0 https://github.com/yoohey/redmine_sequential_tasks.git
+git clone --branch v0.13.0 https://github.com/yoohey/redmine_sequential_tasks.git
 ls -la redmine_sequential_tasks
 ```
 
@@ -168,7 +168,7 @@ ls -la redmine_sequential_tasks
 
 ```bash
 mkdir -p plugins
-git clone --branch v0.12.0 https://github.com/yoohey/redmine_sequential_tasks.git plugins/redmine_sequential_tasks
+git clone --branch v0.13.0 https://github.com/yoohey/redmine_sequential_tasks.git plugins/redmine_sequential_tasks
 ```
 
 ```yaml
@@ -260,7 +260,7 @@ So that no work is planned on weekends or other days off, the plugin follows Red
 3. **How it follows the setting**:
    - When an issue is created or its plan is changed, non-working days are skipped (e.g. a 3-day stage starting on Friday counts Friday, Monday and Tuesday, and ends on Tuesday).
    - On the timeline, the columns of non-working days are shaded lightly (following this setting).
-   - Note: If you want to work on weekends for a given issue or stage, you can switch on "Count non-working days" on the issue page (see chapter 3).
+   - Note: If you want to work on weekends for a given issue or stage, you can switch on "Days off too" on the issue page (see chapter 3).
 
 > [!IMPORTANT]
 > **Protection when there is no working day**:  
@@ -308,7 +308,7 @@ When you create an issue with a tracker that has sequential tasks switched on, t
    - When the issue's status moves on (e.g. "New" ➔ "Investigating"), the end date and time are stamped on the previous stage and the start date and time on the new one.
    - Nobody has to type a done ratio (%): just changing the status as the daily work goes on builds up an accurate record of the actual dates.
 
-**You can plan the stages on the new issue form too**: when a tracker of Sequential Tasks is chosen, "Timeline (plan)" shows under the attributes of the new issue form (when it does not show, the tracker is not one of them). Change the days of the stages the same way as "Adjust schedule" on the issue page (drag a boundary, type the days, "Count non-working days") before creating the issue. The bar and the start and due date fields are linked: changing the start date lays the plan out again, changing the bar makes the due date field the end of the plan, and changing the due date field by hand stretches or shrinks the last stage to end on it (the issue is not created when the stages do not fit). Without changes, the standard days.
+**You can plan the stages on the new issue form too**: when a tracker of Sequential Tasks is chosen, "Timeline (plan)" shows under the attributes of the new issue form (when it does not show, the tracker is not one of them). Change the days of the stages the same way as "Adjust schedule" on the issue page (drag a boundary, type the days, "Days off too") before creating the issue. The bar and the start and due date fields are linked: changing the start date lays the plan out again, changing the bar makes the due date field the end of the plan, and changing the due date field by hand stretches or shrinks the last stage to end on it (the issue is not created when the stages do not fit). Without changes, the standard days.
 
 > [!TIP]
 > **Issues created through the REST API**:  
@@ -322,6 +322,13 @@ Open an issue and a bar of its stages in sequence (a progress bar) is drawn just
 
 ![The bar on the issue page. Finished stages (✓), the current stage that is late (red), the stages to come (dashed). Branched tasks below](images/manual/en/3-1-issue-bar.png)
 *Screen 3-1: The bar on the issue page. Finished stages (✓), the current stage that is late (red), the stages to come (dashed). Branched tasks below*
+
+**The lengths of the bar and the labels under the nodes**:
+
+- A stage's box is as long as its days, and nothing else (110px for the first day, 10px for each later day). On every issue, stages of the same days have the same length; a long stage name does not make a box longer.
+- Non-working days such as weekends are in the length too, shaded light gray. Those inside a stage are in that stage; when a stage ends on a Friday and the next starts on Monday, the weekend closes the earlier stage (a boundary, a node, only marks where one state gives way to the next). A stage that counts non-working days has no gray, as those days are among its days.
+- The stage names are above the boxes, and the dates under the left end (the node) of each box, joined by a thin line; read top down: name, state, plan, actual. The current stage's name has a ▶ and is green while on time (or ahead), red when late. "Plan:" is the day the stage starts; "Actual:" the day it actually started and the difference from the plan ("not yet" before that). The due date is under the right end of the bar.
+- The text is as large as the rest of Redmine's page, and follows the browser's text size setting.
 
 Each block of the bar is drawn differently on purpose, according to its state.
 
@@ -354,8 +361,8 @@ When adjusting, you can choose between two modes, **"Due date first"** and **"Da
 3. Type the days of the stage to change, or drag a boundary between stages left or right with the mouse.
 4. Check the planned dates of each stage and the overall due date, recalculated as you go, and click **"Save changes (recorded in the history)"**.
 
-!["Adjust schedule" opened. The mode (Due date first / Days first), the days of each stage with "Count non-working days", the start date, and the due date after recalculation](images/manual/en/3-2-adjust-form.png)
-*Screen 3-2: "Adjust schedule" opened. The mode (Due date first / Days first), the days of each stage with "Count non-working days", the start date, and the due date after recalculation*
+!["Adjust schedule" opened. The mode (Due date first / Days first), the days of each stage with "Days off too", the start date, and the due date after recalculation](images/manual/en/3-2-adjust-form.png)
+*Screen 3-2: "Adjust schedule" opened. The mode (Due date first / Days first), the days of each stage with "Days off too", the start date, and the due date after recalculation*
 
 ---
 
@@ -377,7 +384,7 @@ The plan is recalculated as follows, depending on the mode chosen.
   - Typing the days: the next stage takes it up. What would bring the next stage below 1 day is absorbed by the stage just before the due date.
   - Typing the days of the last stage: the stage before it takes it up.
   - Changing the start date: the first stage stretches or shrinks (its end does not move).
-  - Switching "Count non-working days": the start and end of that stage stay, and its days are counted again (other stages do not move).
+  - Switching "Days off too": the start and end of that stage stay, and its days are counted again (other stages do not move).
 - **Limits and errors (does not fit)**:
   If it still does not fit by the due date, **"Does not fit into this due date"** is shown in red and the save button is disabled. This guard keeps an invalid plan that breaks through the due date from being made.
 
@@ -400,7 +407,7 @@ To avoid the confusion of "I want to adjust it like this, but the system won't l
 ##### Possible
 - **Changing the days of unfinished stages**: freely, as a whole number (1 to 365 days).
 - **Dragging a stage boundary**: lengthen or shorten the days with the mouse.
-- **Counting calendar days (non-working days included)**: switch on "Count non-working days" for a given stage only, to let it run by the calendar (see 3.5). By default working days are counted, so lengthening a stage that ends on Friday by one day makes it end on Monday, skipping the weekend.
+- **Counting calendar days (non-working days included)**: switch on "Days off too" for a given stage only, to let it run by the calendar (see 3.5). By default working days are counted, so lengthening a stage that ends on Friday by one day makes it end on Monday, skipping the weekend.
 - **Changing the start date**: only for issues where **no stage has finished yet**, the start date can be moved earlier or later (even while the first stage is in progress).
 
 ##### Not possible (limited on purpose)
@@ -459,18 +466,18 @@ For such uses, a tracker whose first stage has `0` standard days shows a special
 
 ---
 
-### 3.5 Switching a stage to "Count non-working days" (calendar days)
+### 3.5 Switching a stage to "Days off too" (calendar days)
 
 Usually the plan is worked out in working days, skipping weekends. But in cases like these you may want to count calendar days (days in a row, weekends included):
 
 - "A stage where the team worked on the weekend to catch up"
 - "A stage where the days pass regardless of weekends, such as a review by an outside body or a batch process"
 
-For these, the **"Count non-working days"** checkbox of the stage can be switched on in the "Adjust schedule" form. Only that stage counts its days as calendar days, weekends included, so the whole schedule can be readjusted flexibly.
+For these, the **"Days off too"** checkbox of the stage can be switched on in the "Adjust schedule" form. Only that stage counts its days as calendar days, weekends included, so the whole schedule can be readjusted flexibly.
 
 - **With Due date first**: the start and end of that stage stay, and its days are counted again (e.g. 5 working days → 7 days). Other stages do not move.
 - **With Days first**: it keeps its number of days but counts them as calendar days, and the later stages and the due date shift.
-- A stage that is switched on shows its days in "days" instead of "working days", and when not adjusting it shows "Duration: N days (non-working days included)".
+- A stage that is switched on shows its days in "days" instead of "working days", and when not adjusting it shows "Duration: N days (incl. days off)".
 - The switch is recorded in the history. It can be switched only in "Adjust schedule" on the issue page (it is not in the adjust mode of the timeline).
 
 ---
@@ -1135,7 +1142,7 @@ The logic that skips weekends (non-working days) when laying out the plan or res
   - If `start_date` is a non-working day, it is moved to the next working day.
   - `A stage of N days`: the end date is the day reached by counting N working days, the start date included.
   - `Start of the next stage`: the working day after the end of the previous stage.
-  - `Count non-working days (count_non_working: true)`: counted in calendar days.
+  - `Days off too (count_non_working: true)`: counted in calendar days.
 
 ---
 
@@ -1209,9 +1216,9 @@ As a way of working with an external quality database, inspection equipment, mon
 
 - **Q. Are public holidays (such as Japanese national holidays) or long company holidays skipped automatically?**
   - **A**: No. The plugin reads only Redmine's own "non-working days" (the weekday setting, such as Saturday and Sunday), and by policy keeps no list of public holidays or company days off.
-  - Note: Installing another plugin that handles holidays does not change the plugin's calculation (not checked). For a stage that spans a holiday, add days with "Adjust schedule", or adjust it with "Count non-working days".
+  - Note: Installing another plugin that handles holidays does not change the plugin's calculation (not checked). For a stage that spans a holiday, add days with "Adjust schedule", or adjust it with "Days off too".
 - **Q. What if I want only a given stage to count weekends as days?**
-  - **A**: In "Adjust schedule" on the issue page, tick **"Count non-working days"** for that stage and save (see chapter 3, 3.5).
+  - **A**: In "Adjust schedule" on the issue page, tick **"Days off too"** for that stage and save (see chapter 3, 3.5).
 
 ---
 
@@ -1236,7 +1243,7 @@ As a way of working with an external quality database, inspection equipment, mon
 
 ### 12.3 Updating to a new version
 
-The steps for updating the plugin to a new version (e.g. v0.11.0 ➔ v0.12.0). Run the migrations to bring the table definitions up to date.
+The steps for updating the plugin to a new version (e.g. v0.12.0 ➔ v0.13.0). Run the migrations to bring the table definitions up to date.
 
 ```bash
 cd /path/to/redmine
@@ -1248,9 +1255,9 @@ pg_dump -U <user> <dbname> > backup_before_update.sql
 #    (unpacking over it would leave files that the new version removed)
 cd plugins
 mv redmine_sequential_tasks /tmp/redmine_sequential_tasks.old
-unzip redmine_sequential_tasks-0.12.0.zip
+unzip redmine_sequential_tasks-0.13.0.zip
 #    If you installed with git clone, switch to the tag of the new version instead of the two lines above
-#    cd redmine_sequential_tasks && git fetch --tags && git checkout v0.12.0 && cd ..
+#    cd redmine_sequential_tasks && git fetch --tags && git checkout v0.13.0 && cd ..
 
 # 3. Run the plugin migrations (when the database changes)
 cd /path/to/redmine
@@ -1291,7 +1298,7 @@ sudo systemctl restart redmine
   - Public holidays and company days off are not supported (only Redmine's weekly non-working days are used).
   - Manual reordering is by mouse drag only (it cannot be done with the keyboard).
   - The adjust mode of the timeline cannot be used with the keyboard (the same can be done in the days fields of "Adjust schedule" on the issue page).
-  - In the analysis, the planned days of a stage with "Count non-working days" are still counted in working days.
+  - In the analysis, the planned days of a stage with "Days off too" are still counted in working days.
 
 ---
 

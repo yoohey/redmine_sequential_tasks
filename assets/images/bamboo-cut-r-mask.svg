@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4000 40" preserveAspectRatio="xMaxYMid meet">
+  <!-- The shape of a stem cut at a slant at its right end: a mask, scaled to the height of the bar and put at its
+       right edge. Long enough for any bar (100 times its height). -->
+  <path d="M0 0 H4000 L3984 40 H0 Z" fill="#000"/>
+</svg>

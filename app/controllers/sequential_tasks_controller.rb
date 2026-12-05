@@ -86,7 +86,13 @@ class SequentialTasksController < ApplicationController
   def load_trackers_and_steps
     settings = SequentialTaskSetting.where(tracker_id: @project.tracker_ids, enabled: true)
     @tracker_ids = settings.pluck(:tracker_id)
-    @bar_styles = settings.pluck(:tracker_id, :bar_style).to_h # the look of the bars, per tracker
+    # the look of the bars, per tracker: the classes of the row (BarStyle.css_classes), and which trackers are bamboo
+    @bar_classes = {}
+    @bamboo_trackers = []
+    settings.each do |setting|
+      @bar_classes[setting.tracker_id] = RedmineSequentialTasks::BarStyle.css_classes(setting)
+      @bamboo_trackers << setting.tracker_id if RedmineSequentialTasks::BarStyle.bamboo?(setting)
+    end
     @enabled_trackers = Tracker.where(id: @tracker_ids).order(:position)
 
     # Theme colors for stages by [tracker_id, status_id] and [tracker_id, position]

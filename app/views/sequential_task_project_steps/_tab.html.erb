@@ -23,7 +23,7 @@
             <tr>
               <%# The stage as a bar of the timeline, in its color and the look of its tracker (set by an administrator) %>
               <% color = step.color.to_s.match?(SequentialTaskStep::COLOR_FORMAT) ? step.color : SequentialTaskStep::DEFAULT_COLOR %>
-              <td class="sq-style-<%= setting.bar_style %>" style="text-align: left;">
+              <td class="<%= RedmineSequentialTasks::BarStyle.css_classes(setting) %>" style="text-align: left;">
                 <div class="sq-bar sq-bar-cur" style="--c:<%= color %>; position: static; display: inline-block; width: auto; padding: 0 10px;"><%= step.status&.name %></div>
               </td>
               <td><%= step.default_duration_days %></td>

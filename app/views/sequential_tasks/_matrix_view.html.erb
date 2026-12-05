@@ -97,7 +97,7 @@
      when 'completed'
        diff = (a_end && p_end) ? (a_end - p_end).to_i : 0
        cs = diff > 0 ? 'late' : 'done'; cb = cs
-       cb_text = l('sequential_tasks.state.done_diff', diff: diff > 0 ? "+#{diff}d" : "#{diff}d")
+       cb_text = l('sequential_tasks.state.done_diff', diff: l('sequential_tasks.state.diff_days', diff: diff > 0 ? "+#{diff}" : diff.to_s))
      when 'in_progress'
        st_delay = (p_end && @today > p_end) ? (@today - p_end).to_i : 0
        if st_delay > 0

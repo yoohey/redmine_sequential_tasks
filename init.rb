@@ -2,14 +2,14 @@ Redmine::Plugin.register :redmine_sequential_tasks do
   name 'Redmine Sequential Tasks (Bamboo chart)'
   author 'yoohey'
   description 'Shows the plan and the actual dates of each stage of an issue as a bamboo chart: one bar divided into its stages, like the nodes of a bamboo.'
-  version '0.12.0'
+  version '0.13.0'
   url 'https://github.com/yoohey/redmine_sequential_tasks'
   author_url 'https://github.com/yoohey'
 
   requires_redmine version_or_higher: '6.0.0'
 
   project_module :sequential_tasks do
-    permission :view_sequential_tasks, { sequential_tasks: [:index], sequential_task_analysis: [:index], sequential_task_networks: [:show] }, public: true
+    permission :view_sequential_tasks, { sequential_tasks: [:index], sequential_task_analysis: [:index] }, public: true
     # Adjust the standard days of the stages for this project (a project manager)
     permission :manage_sequential_tasks, { sequential_task_project_steps: [:update] }, require: :member
   end
@@ -41,7 +41,6 @@ require_relative 'lib/redmine_sequential_tasks/milestone_settings'
 require_relative 'lib/redmine_sequential_tasks/tab_label'
 require_relative 'lib/redmine_sequential_tasks/date_format'
 require_relative 'lib/redmine_sequential_tasks/bar_style'
-require_relative 'lib/redmine_sequential_tasks/network_layout'
 require_relative 'lib/redmine_sequential_tasks/standard_days'
 require_relative 'lib/redmine_sequential_tasks/creation_plan'
 require_relative 'lib/redmine_sequential_tasks/matrix_csv'

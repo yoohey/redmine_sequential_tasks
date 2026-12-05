@@ -421,20 +421,20 @@ body.sq-panel-on.sq-panel-at-bottom { box-sizing: border-box; } /* <body> is as 
    ::before is turned off here; the bars' single-line height is undone. */
 #sq-stage-timeline .stage-drag-seg { line-height: 1.35; text-align: left; overflow: visible; }
 #sq-stage-timeline .stage-drag-seg::before { content: none; }
-#sq-stage-timeline .sq-stage-badge { background: rgba(255,255,255,0.88); color: #334155; padding: 1px 6px; border-radius: 3px; font-size: 10px; font-weight: bold; text-shadow: none; white-space: nowrap; }
+#sq-stage-timeline .sq-stage-badge { background: rgba(255,255,255,0.88); color: #334155; padding: 1px 6px; border-radius: 3px; font-size: 0.875rem; font-weight: bold; text-shadow: none; white-space: nowrap; }
 #sq-stage-timeline .sq-bar-delayed .sq-stage-badge { color: #b91c1c; }
-#sq-stage-timeline .sq-stage-days { font-size: 10px; color: inherit; opacity: 0.85; }
+#sq-stage-timeline .sq-stage-days { font-size: 0.875rem; color: inherit; opacity: 0.85; }
 
 /* "Adjust the schedule" on the issue page: moved out of the page */
 #sq-stage-timeline .stage-drag-handle { touch-action: none; }
 #sq-stage-timeline .stage-drag-handle:hover .stage-drag-grip, #sq-stage-timeline .stage-drag-handle:active .stage-drag-grip { background: #fde68a; }
 /* the handles, the editable day boxes and the "count non-working days" boxes only show up while adjusting */
 #sq-bamboo-bar.sq-bamboo-bar-editing .stage-drag-handle { display: flex !important; }
-#sq-bamboo-bar.sq-bamboo-bar-editing .stage-duration-static { display: none !important; }
+#sq-bamboo-bar.sq-bamboo-bar-editing .stage-drag-seg:not([data-fixed="1"]) .stage-duration-static { display: none !important; } /* a stage that cannot be changed keeps its days in words */
 #sq-bamboo-bar.sq-bamboo-bar-editing .stage-duration-edit { display: inline-flex !important; }
 #sq-bamboo-bar.sq-bamboo-bar-editing .stage-all-days-edit { display: block !important; }
 /* the mode switch: the selected one in blue (from the radio itself, not from a script) */
-#stage-mode-switch label { padding: 2px 10px; font-size: 11px; cursor: pointer; color: #334155; }
+#stage-mode-switch label { padding: 2px 10px; font-size: 0.875rem; cursor: pointer; color: #334155; }
 #stage-mode-switch label + label { border-left: 1px solid #cbd5e1; }
 #stage-mode-switch label:has(input:checked) { background: #2563eb; color: #fff; }
 #stage-mode-switch input { margin-right: 4px; }
@@ -449,103 +449,129 @@ body.sq-panel-on.sq-panel-at-bottom { box-sizing: border-box; } /* <body> is as 
 .sq-start-bubble.sq-start-locked::before { border-bottom-color: #cbd5e1; }
 .sq-start-bubble.sq-start-locked::after { border-bottom-color: #f1f5f9; }
 /* save: blue; not pressable while the plan does not fit, and the reason next to it */
-#sq-stage-timeline .sq-stage-save { padding: 4px 14px; font-size: 11px; border: none; background: #2563eb; color: #fff; border-radius: 4px; font-weight: bold; cursor: pointer; }
+#sq-stage-timeline .sq-stage-save { padding: 4px 14px; font-size: 0.875rem; border: none; background: #2563eb; color: #fff; border-radius: 4px; font-weight: bold; cursor: pointer; }
 #sq-stage-timeline .sq-stage-save:disabled { background: #94a3b8; cursor: not-allowed; }
-#sq-stage-timeline .sq-cannot-fit { align-self: center; font-size: 11px; font-weight: bold; color: #dc2626; }
+#sq-stage-timeline .sq-cannot-fit { align-self: center; font-size: 0.875rem; font-weight: bold; color: #dc2626; }
 #sq-stage-timeline .sq-cannot-fit[hidden] { display: none; }
 
 /* The rest of the issue page's stage timeline, moved out of the page (2026-11-21): the frame and the heading row, the
    banners, the bar and its boxes, the date callouts, the adjusting controls, the branched issues and the form for a new
    branch. Only what depends on the issue stays in the page (the color of a stage, --c). The parts a script opens and
    closes start hidden here; the script sets their display itself. */
-#sq-stage-timeline { margin: 10px 0 16px 0; padding: 12px 14px 14px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 12px; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
-#sq-stage-timeline .sqb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 8px; }
+#sq-stage-timeline { margin: 10px 0 16px 0; padding: 12px 14px 14px 14px; background: #ffffff; border: 1px solid #e2e8f0; border-radius: 6px; font-size: 0.875rem; box-shadow: 0 1px 2px rgba(0,0,0,0.03); }
+#sq-stage-timeline .sqb-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 8px; }
 #sq-stage-timeline .sqb-title { font-weight: bold; color: #334155; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 #sq-stage-timeline .sqb-dot { display: inline-block; width: 8px; height: 8px; background: #3b82f6; border-radius: 50%; }
 #sq-stage-timeline .sqb-dot.sqb-dot-late { background: #ef4444; }
-#sq-stage-timeline .sqb-origin { background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: normal; display: inline-flex; align-items: center; gap: 4px; }
+#sq-stage-timeline .sqb-origin { background: #f0fdf4; border: 1px solid #86efac; color: #166534; padding: 1px 8px; border-radius: 10px; font-size: 0.875rem; font-weight: normal; display: inline-flex; align-items: center; gap: 4px; }
 #sq-stage-timeline .sqb-origin a { color: #15803d; font-weight: bold; text-decoration: none; }
-#sq-stage-timeline .sqb-origin-status { color: #64748b; font-size: 10px; }
-#sq-stage-timeline .sqb-diff { font-weight: bold; font-size: 11px; padding: 2px 8px; border-radius: 10px; }
+#sq-stage-timeline .sqb-origin-status { color: #64748b; font-size: 0.875rem; }
+#sq-stage-timeline .sqb-diff { font-weight: bold; font-size: 0.875rem; padding: 2px 8px; border-radius: 10px; }
 #sq-stage-timeline .sqb-diff-behind { color: #b91c1c; background: #fee2e2; border: 1px solid #f87171; }
 #sq-stage-timeline .sqb-diff-ahead { color: #047857; background: #ecfdf5; border: 1px solid #6ee7b7; }
-#sq-stage-timeline .sqb-tools { font-size: 11px; color: #64748b; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#sq-stage-timeline .sqb-tools { font-size: 0.875rem; color: #64748b; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 #sq-stage-timeline #stage-mode-switch { display: none; border: 1px solid #cbd5e1; border-radius: 4px; overflow: hidden; }
-#sq-stage-timeline .sqb-btn { border-radius: 4px; padding: 2px 8px; font-size: 11px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+#sq-stage-timeline .sqb-btn { border-radius: 4px; padding: 2px 8px; font-size: 0.875rem; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
 #sq-stage-timeline .sq-adjust-toggle { background: #ffffff; border: 1px solid #cbd5e1; color: #2563eb; }
 #sq-stage-timeline .sqb-btn-branch { background: #ecfdf5; border: 1px solid #a7f3d0; color: #047857; font-weight: bold; }
-#sq-stage-timeline .sqb-banner { margin-bottom: 30px; padding: 4px 10px; border-radius: 4px; font-size: 11px; }
+#sq-stage-timeline .sqb-banner { margin-bottom: 30px; padding: 4px 10px; border-radius: 4px; font-size: 0.875rem; }
 #sq-stage-timeline .sq-no-working-day { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
 #sq-stage-timeline .sqb-banner-oos { background: #fff7ed; border: 1px solid #fdba74; color: #c2410c; }
-#sq-stage-timeline #sq-bamboo-bar { display: flex; width: max-content; border-radius: 4px; background: #f1f5f9; padding: 2px; position: relative; }
+/* a schedule wider than the frame scrolls inside it (the labels above and under the bar are in the bar's margins,
+   so they scroll with it), instead of Redmine's page body scrolling sideways with the issue's attributes */
+#sq-stage-timeline .sqb-scroll { overflow-x: auto; overflow-y: hidden; padding-right: 8px; }
+#sq-stage-timeline #sq-bamboo-bar { display: flex; width: max-content; border-radius: 4px; background: #f1f5f9; padding: 2px; position: relative; margin-bottom: 4em; } /* room for the labels under the boxes; sequential_bar_layout.js sets it from their height */
 #sq-stage-timeline #stage-adjustable-group { display: flex; flex: 0 0 auto; min-width: max-content; }
-#sq-stage-timeline .stage-drag-seg { flex: 0 0 auto; width: max-content; min-width: max-content; border-radius: 4px; padding: 8px 10px; box-sizing: border-box; position: relative; }
+#sq-stage-timeline .stage-drag-seg { flex: 0 0 auto; width: 110px; min-width: 0; border-radius: 4px; padding: 8px 10px; box-sizing: border-box; position: relative; }
 #sq-stage-timeline .stage-drag-handle { position: absolute; right: -12px; top: 0; bottom: 0; width: 24px; cursor: ew-resize; z-index: 6; display: none; align-items: center; justify-content: center; }
-#sq-stage-timeline .stage-drag-grip { width: 4px; height: 60%; border-radius: 2px; background: rgba(255,255,255,0.95); box-shadow: 0 0 0 1px rgba(15,23,42,0.4); }
+#sq-stage-timeline .stage-drag-grip { width: 6px; height: 60%; border-radius: 3px; background: #334155; box-shadow: 0 0 0 1.5px #fff, 0 0 0 2.5px rgba(15,23,42,0.35); } /* dark with a white rim: seen on any stage color */
 #sq-stage-timeline .sqb-stage-head { display: flex; justify-content: space-between; align-items: center; gap: 4px; margin-bottom: 4px; }
 #sq-stage-timeline .sqb-stage-name { font-weight: bold; }
-#sq-stage-timeline .stage-duration-edit { display: none; align-items: center; gap: 3px; }
-#sq-stage-timeline .stage-all-days-edit { display: none; margin-top: 3px; font-size: 9px; cursor: pointer; white-space: nowrap; }
-#sq-stage-timeline .stage-all-days { margin: 0 2px 0 0; vertical-align: middle; }
-#sq-stage-timeline .stage-slack-note { display: none; position: absolute; left: 4px; top: calc(100% + 2px); white-space: nowrap; font-size: 9px; color: #dc2626; font-weight: bold; }
+#sq-stage-timeline .stage-duration-edit { display: none; align-items: center; gap: 3px; white-space: nowrap; } /* the day box and its unit on one line in a one-day box */
+#sq-stage-timeline .stage-all-days-edit { display: none; width: fit-content; margin-top: 3px; font-size: 0.75rem; cursor: pointer; white-space: nowrap; } /* its own line, but only the box and the words react to a click */
+#sq-stage-timeline .stage-all-days { margin: 0 3px 0 0; vertical-align: middle; width: 15px; height: 15px; }
+#sq-stage-timeline .stage-slack-note { display: none; position: absolute; left: 4px; bottom: calc(100% + 2px); white-space: nowrap; font-size: 0.75rem; color: #dc2626; font-weight: bold; }
 #sq-stage-timeline .sqb-gap { width: 3px; }
-/* the date callouts above the bar: at the left edge of the first box (the start), at each boundary, at the right end (the due date) */
-#sq-stage-timeline .sqb-pill { position: absolute; top: -26px; z-index: 5; display: flex; flex-direction: column; align-items: center; pointer-events: none; }
-#sq-stage-timeline #stage-start-pill { left: -1px; align-items: flex-start; }
-#sq-stage-timeline .sqb-pill-boundary { right: -1px; transform: translateX(50%); }
-#sq-stage-timeline #stage-due-pill { right: 1px; transform: translateX(50%); }
-#sq-stage-timeline .sqb-pill-box { background: #ffffff; border: 1px solid #cbd5e1; border-radius: 4px; padding: 2px 6px; font-size: 9px; line-height: 1.25; color: #334155; white-space: nowrap; box-shadow: 0 1px 3px rgba(0,0,0,0.08); text-align: center; }
-#sq-stage-timeline #stage-due-pill .sqb-pill-box { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; font-weight: bold; }
-#sq-stage-timeline .sqb-pill-plan { font-weight: bold; color: #475569; }
-#sq-stage-timeline .sqb-pill-actual { font-weight: bold; color: #047857; }
-#sq-stage-timeline .sqb-pill-actual.sqb-late { color: #b91c1c; }
-#sq-stage-timeline .sqb-pill-diff { font-size: 8px; }
-#sq-stage-timeline .sqb-pill-none { color: #94a3b8; font-size: 8px; }
-#sq-stage-timeline .sqb-tick { width: 1px; height: 5px; background: #94a3b8; }
-#sq-stage-timeline #stage-due-pill .sqb-tick { background: #93c5fd; }
+/* the days off in a box (drawn by sequential_bar_layout.js): a light gray band, quieter than a late box; on the
+   bamboo look a gray band melts into the stalk, so it stays lightly hatched there */
+#sq-stage-timeline .sqb-off { position: absolute; top: 0; bottom: 0; pointer-events: none; border-radius: 2px; background: rgba(100,116,139,0.22); }
+#sq-stage-timeline .sq-style-bamboo .sqb-off { background: repeating-linear-gradient(135deg, rgba(100,116,139,0.42) 0 1.5px, rgba(241,245,249,0.7) 1.5px 5px); }
+/* the label of each stage: its name above the box and its start day (plan, actual) under the box's left end, joined by a
+   thin line at the box's left end (the box is in between: name, state, dates read top down) */
+#sq-stage-timeline .sqb-node { position: absolute; top: 100%; left: 0; border-left: 1px solid #64748b; padding-left: 5px; width: 110px; box-sizing: border-box; padding-right: 4px; font-size: 0.875rem; line-height: 1.3; color: #334155; z-index: 5; }
+#sq-stage-timeline .sqb-node-arrow { font-size: 0.875rem; line-height: 1; color: #64748b; margin-left: -3px; }
+#sq-stage-timeline .sqb-node .sqb-node-arrow { display: none; } /* the line under the node says where it starts */
+#sq-stage-timeline .sqb-node-body { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding-top: 3px; }
+#sq-stage-timeline .sqb-node-dates { color: #475569; } /* a long line ("Actual: Dec 2 (+1d)") wraps before its difference instead of running into the next label */
+#sq-stage-timeline .sqb-node-diff { white-space: nowrap; }
+#sq-stage-timeline .sqb-node-plan, #sq-stage-timeline .sqb-node-actual { font-weight: bold; }
+#sq-stage-timeline .sqb-node-actual { color: #334155; } /* on time or early: as dark as the plan; red only when it started late */
+#sq-stage-timeline .sqb-node-actual.sqb-late { color: #b91c1c; }
+#sq-stage-timeline .sqb-node-diff { font-size: 0.875rem; }
+#sq-stage-timeline .sqb-node-none { color: #64748b; font-weight: normal; }
+/* the stage's name: above its box (the label hangs under the bar; --sqb-h is the bar's height, set by the script) */
+#sq-stage-timeline .sqb-node-name { position: absolute; left: -1px; right: 4px; bottom: calc(100% + var(--sqb-h, 40px)); border-left: 1px solid #64748b; padding: 0 0 3px 5px; font-size: 1rem; font-weight: bold; color: #1e293b; line-height: 1.2; hyphens: auto; /* a long English word is hyphenated where the browser can, else it runs a little past its box rather than being cut */ }
+/* the current stage's name stands out: the same ▶ as its box's chip, green while on time (or ahead), red when late */
+#sq-stage-timeline .sq-bar-cur + .sqb-node .sqb-node-name::before, #sq-stage-timeline .sq-bar-delayed + .sqb-node .sqb-node-name::before { content: '▶ '; }
+#sq-stage-timeline .sq-bar-cur + .sqb-node .sqb-node-name { color: #15803d; }
+#sq-stage-timeline .sq-bar-delayed + .sqb-node .sqb-node-name { color: #b91c1c; }
+/* the due date: under the bar's right end, going right */
+#sq-stage-timeline .sqb-due { position: absolute; top: calc(100% + 1px); left: calc(100% - 4px); font-size: 0.875rem; white-space: nowrap; } /* the labels take the pointer, so their words can be selected and copied; they do not overlap the boxes or handles */
+#sq-stage-timeline .sqb-due .sqb-node-arrow { margin-left: 0; color: #64748b; }
+#sq-stage-timeline .sqb-due-box { color: #1e293b; font-weight: bold; } /* plain text: a box with a frame looked like a button */
 /* the adjusting controls under the bar */
 #sq-stage-timeline #stage-edit-controls { display: none; margin-top: 12px; }
 #sq-stage-timeline .sqb-controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
-#sq-stage-timeline .sq-start-bubble { font-size: 12px; color: #1e3a8a; display: inline-flex; align-items: center; gap: 4px; }
-#sq-stage-timeline #stage-start-input { font-size: 11px; padding: 1px 4px; border: 1px solid #cbd5e1; border-radius: 3px; }
-#sq-stage-timeline .sqb-total { font-size: 12px; color: #334155; }
+#sq-stage-timeline .sq-start-bubble { font-size: 0.875rem; color: #1e3a8a; display: inline-flex; align-items: center; gap: 4px; }
+#sq-stage-timeline #stage-start-input { font-size: 0.875rem; padding: 1px 4px; border: 1px solid #cbd5e1; border-radius: 3px; }
+#sq-stage-timeline .sqb-total { font-size: 0.875rem; color: #334155; }
 #sq-stage-timeline #preview-total-due-date { color: #2563eb; }
 #sq-stage-timeline .sqb-actions { display: flex; gap: 8px; margin-left: auto; }
-#sq-stage-timeline .sqb-cancel { padding: 4px 12px; font-size: 11px; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 4px; cursor: pointer; color: #64748b; }
-#sq-stage-timeline .sqb-hint { font-size: 10px; color: #64748b; margin: 6px 0 0; }
+#sq-stage-timeline .sqb-cancel { padding: 4px 12px; font-size: 0.875rem; border: 1px solid #cbd5e1; background: #ffffff; border-radius: 4px; cursor: pointer; color: #64748b; }
+#sq-stage-timeline .sqb-hint { font-size: 0.875rem; color: #64748b; margin: 6px 0 0; }
 /* The stage timeline in the new issue form: Redmine's form (.tabular) lays labels out to the left of their field and
    indents paragraphs; inside the bar they are plain */
 .tabular #sq-stage-timeline.sq-new-plan label { float: none; margin: 3px 0 0; width: auto; text-align: left; font-weight: normal; line-height: normal; }
 .tabular #sq-stage-timeline.sq-new-plan p { padding: 0; margin: 6px 0 0; }
-.tabular #sq-stage-timeline.sq-new-plan input[type=number] { width: 3.2em; }
+.tabular #sq-stage-timeline.sq-new-plan input[type=number] { width: 2.6em; }
 /* the branched issues */
-#sq-stage-timeline .sqb-branches { margin-top: 10px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11px; }
+#sq-stage-timeline .sqb-branches { margin-top: 10px; padding: 6px 10px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.875rem; }
 #sq-stage-timeline .sqb-branches-head { font-weight: bold; color: #15803d; display: inline-flex; align-items: center; gap: 4px; }
 #sq-stage-timeline .sqb-branch { background: #ffffff; border: 1px solid #cbd5e1; padding: 2px 8px; border-radius: 4px; display: inline-flex; align-items: center; gap: 4px; }
 #sq-stage-timeline .sqb-branch a { color: #1e40af; font-weight: bold; text-decoration: none; }
-#sq-stage-timeline .sqb-branch-status { font-size: 10px; color: #475569; background: #f1f5f9; padding: 0 4px; border-radius: 2px; }
-#sq-stage-timeline .sqb-branch-assignee { font-size: 10px; color: #94a3b8; }
+#sq-stage-timeline .sqb-branch-status { font-size: 0.875rem; color: #475569; background: #f1f5f9; padding: 0 4px; border-radius: 2px; }
+#sq-stage-timeline .sqb-branch-assignee { font-size: 0.875rem; color: #94a3b8; }
 /* the form for a new branched task */
 #sq-stage-timeline #branch-create-form-panel { display: none; margin-top: 12px; padding: 12px 14px; background: #f0fdf4; border: 1.5px solid #86efac; border-radius: 6px; box-shadow: 0 1px 3px rgba(0,0,0,0.03); }
-#sq-stage-timeline .sqb-form-head { font-weight: bold; color: #166534; margin-bottom: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
-#sq-stage-timeline .sqb-form-note { font-size: 11px; font-weight: normal; color: #15803d; }
+#sq-stage-timeline .sqb-form-head { font-weight: bold; color: #166534; margin-bottom: 8px; font-size: 0.875rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 4px; }
+#sq-stage-timeline .sqb-form-note { font-size: 0.875rem; font-weight: normal; color: #15803d; }
 #sq-stage-timeline .sqb-form-fields { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
 #sq-stage-timeline .sqb-field { flex: 1; min-width: 120px; }
 #sq-stage-timeline .sqb-field-wide { flex: 2; min-width: 200px; }
-#sq-stage-timeline .sqb-field label { display: block; font-size: 11px; font-weight: bold; color: #374151; margin-bottom: 2px; }
-#sq-stage-timeline .sqb-field input, #sq-stage-timeline .sqb-field select { width: 100%; box-sizing: border-box; padding: 4px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; }
-#sq-stage-timeline #panel-branch-subject { padding: 4px 8px; font-size: 12px; border: 1.5px solid #16a34a; color: #1e293b; }
+#sq-stage-timeline .sqb-field label { display: block; font-size: 0.875rem; font-weight: bold; color: #374151; margin-bottom: 2px; }
+#sq-stage-timeline .sqb-field input, #sq-stage-timeline .sqb-field select { width: 100%; box-sizing: border-box; padding: 4px; font-size: 0.875rem; border: 1px solid #cbd5e1; border-radius: 4px; background: #ffffff; }
+#sq-stage-timeline #panel-branch-subject { padding: 4px 8px; font-size: 0.875rem; border: 1.5px solid #16a34a; color: #1e293b; }
 #sq-stage-timeline .sqb-field input[type=date] { padding: 3px 6px; }
 #sq-stage-timeline .sqb-form-actions { display: flex; justify-content: flex-end; gap: 8px; border-top: 1px solid #bbf7d0; padding-top: 8px; }
-#sq-stage-timeline .sqb-submit { padding: 4px 14px; font-size: 11px; border: none; background: #16a34a; color: #ffffff; border-radius: 4px; font-weight: bold; cursor: pointer; }
+#sq-stage-timeline .sqb-submit { padding: 4px 14px; font-size: 0.875rem; border: none; background: #16a34a; color: #ffffff; border-radius: 4px; font-weight: bold; cursor: pointer; }
 
 /* Touch, keyboard and screen readers (2026-11-14): bigger day boxes without the spinner, the reason of a grayed-out start
    date on screen, visible focus */
-#sq-stage-timeline .stage-duration-input { width: 3.2em; padding: 2px 4px; font-size: 11px; border: 1px solid #cbd5e1; border-radius: 3px; text-align: right; -moz-appearance: textfield; appearance: textfield; }
+#sq-stage-timeline .stage-duration-input { width: 2.6em; padding: 2px 4px; /* up to 3 digits; narrow enough for its unit in a one-day box */ font-size: 0.875rem; border: 1px solid #cbd5e1; border-radius: 3px; text-align: right; -moz-appearance: textfield; appearance: textfield; }
 #sq-stage-timeline .stage-duration-input::-webkit-outer-spin-button, #sq-stage-timeline .stage-duration-input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-#sq-stage-timeline .sq-start-why { font-size: 10px; color: #475569; white-space: nowrap; }
+#sq-stage-timeline .sq-start-why { font-size: 0.875rem; color: #475569; white-space: nowrap; }
 #sq-stage-timeline input:focus-visible, #sq-stage-timeline button:focus-visible, #stage-mode-switch label:has(input:focus-visible),
 #sq-root .sq-adjust-modes label:has(input:focus-visible), .sq-adjust-btn:focus-visible, .sq-mode-btn:focus-visible { outline: 2px solid #f59e0b; outline-offset: 1px; }
+
+/* The text in the issue page's boxes reads the same on any stage color (2026-12-02): dark gray on the light boxes
+   (a planned or done box used the stage's own color for its text, faint on its light ground), bold white on the
+   current and late ones; on the bamboo look the text sits on a light plate so the stalk's gloss does not cross it */
+#sq-stage-timeline .sq-stage-days { opacity: 1; }
+#sq-stage-timeline .sq-bar-future, #sq-stage-timeline .sq-bar-done, #sq-stage-timeline .sq-bar-skipped { color: #334155; }
+#sq-stage-timeline .sq-bar-cur .sq-stage-days, #sq-stage-timeline .sq-bar-delayed .sq-stage-days { font-weight: bold; }
+#sq-stage-timeline .sq-style-bamboo .stage-duration-static, #sq-stage-timeline .sq-style-bamboo .stage-duration-edit,
+#sq-stage-timeline .sq-style-bamboo .stage-all-days-edit {
+  background: rgba(255,255,255,0.88); color: #1e293b; border-radius: 3px; padding: 0 4px; text-shadow: none; font-weight: normal; width: fit-content; white-space: nowrap; }
 
 /* ---- the tracker settings (Administration > Sequential tasks settings): no inline styles, so a strict CSP or a dark
    theme does not break it; colors come from Redmine's own table and box styles where possible */
@@ -592,3 +618,165 @@ body.sq-panel-on.sq-panel-at-bottom { box-sizing: border-box; } /* <body> is as 
 .sq-settings .sq-flow-arrow { color: #94a3b8; font-size: 11px; }
 .sq-settings .sq-not-set { color: #94a3b8; font-style: italic; font-size: 12px; }
 .sq-settings .sq-warn { color: #c2410c; }
+
+/* The bamboo look (bar style "bamboo"): a stem with a node at
+   each stage boundary. Classes from RedmineSequentialTasks::BarStyle: on the row / the bar box, sq-style-bamboo and
+   the choices sq-bb-green (base: bamboo green), sq-bb-dry / sq-bb-char (finished stages: dry bamboo / charcoal),
+   sq-bb-shoot / sq-bb-kado (the top: a bamboo shoot / a kadomatsu cut); on a bar, sq-bar-top (the last stage) and
+   sq-cut-r / sq-cut-l (days off come after / before it, so the stem is cut there).
+   Layers of a stage, top first: the node at its right end, the white powder just below the node (toward the base, on
+   the left), the roundness of the stem, the spots and cracks of dry bamboo and charcoal, a faint mottling (one small
+   SVG noise shared by every bar), the grain along the stem, and the color. */
+
+
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo :is(.sq-bar, .stage-drag-seg) {
+  --bb: var(--c, #6f9a2c);
+  --bb-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='40'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.015 0.35' numOctaves='2' seed='7'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.7 0 0 0 -0.38'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --bb-shade: linear-gradient(to bottom, rgba(0,0,0,.30) 0, rgba(0,0,0,0) 28%, rgba(255,255,255,.30) 36%, rgba(255,255,255,0) 52%, rgba(0,0,0,0) 64%, rgba(0,0,0,.36) 100%);
+  /* the node at the right end of the stage (with the white powder below it): a part drawn in SVG, scaled to the bar's height */
+  --bb-node-img: url("../images/bamboo-node.svg") right center / auto 100% no-repeat;
+  --bb-grain: repeating-linear-gradient(to bottom, rgba(255,255,255,.07) 0 1px, rgba(0,0,0,.06) 1px 2px, transparent 2px 4px);
+  --bb-extra: linear-gradient(transparent, transparent); /* spots and cracks of dry bamboo and charcoal */
+  background: var(--bb-node-img), var(--bb-shade), var(--bb-extra), var(--bb-noise) 0 0 / 160px 100%, var(--bb-grain), var(--bb);
+  border: 0;
+  border-radius: 0;
+  color: #fff;
+  text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  text-decoration: none;
+  /* fills the 2px left between two stages on the timeline: one stem, not a row of pipes */
+  box-shadow: 2px 0 0 color-mix(in srgb, var(--bb) 75%, #000);
+}
+#sq-root .sq-style-bamboo .sq-bar { line-height: 20px; }
+
+/* --- the states, on the stage colors --- */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-bar-cur {
+  --bb: var(--c);
+  filter: saturate(1.15) brightness(1.06);
+  box-shadow: 2px 0 0 color-mix(in srgb, var(--bb) 75%, #000), 0 0 7px 1px color-mix(in srgb, var(--bb) 60%, #fff);
+  z-index: 11;
+}
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-bar-future {
+  --bb: color-mix(in srgb, var(--c) 50%, #fff);
+  color: color-mix(in srgb, var(--c) 55%, #000);
+  text-shadow: 0 1px 0 rgba(255,255,255,.5);
+}
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-bar-done {
+  --bb: color-mix(in srgb, var(--c) 45%, #9ca3af);
+}
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-bar-delayed {
+  --bb: #e0443b;
+  box-shadow: 2px 0 0 #9f1d17, 0 0 9px 1px rgba(239,68,68,.75);
+  z-index: 11;
+}
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-bar-skipped {
+  --bb: #d5dbe3;
+  color: #8a94a3;
+  text-shadow: none;
+  text-decoration: line-through;
+}
+
+/* --- base: bamboo green --- */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-green .sq-bar-cur { --bb: #5e922a; }
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-green .sq-bar-future { --bb: #bcd394; color: #3d5a1a; }
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-green .sq-bar-done { --bb: #8c9f72; }
+
+/* --- finished stages: dry bamboo --- */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-dry .sq-bar-done {
+  --bb: #cdb57c;
+  --bb-extra:
+    radial-gradient(circle at 30% 35%, rgba(110,70,25,.45) 0 1.2px, transparent 1.8px) 0 0 / 23px 100%,
+    radial-gradient(ellipse 3px 1.5px at 70% 70%, rgba(110,70,25,.35) 0 100%, transparent) 0 0 / 37px 100%,
+    repeating-linear-gradient(to bottom, transparent 0 5px, rgba(95,62,22,.28) 5px 6px, transparent 6px 11px) 0 0 / 100% 100%;
+  color: #5a4520;
+  text-shadow: 0 1px 0 rgba(255,255,255,.45);
+}
+
+/* --- finished stages: bamboo charcoal --- */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-char .sq-bar-done {
+  --bb: #2b2c2f;
+  --bb-shade: linear-gradient(to bottom, rgba(0,0,0,.35) 0, rgba(0,0,0,0) 30%, rgba(170,190,215,.22) 38%, rgba(170,190,215,0) 52%, rgba(0,0,0,0) 64%, rgba(0,0,0,.4) 100%);
+  --bb-extra:
+    repeating-linear-gradient(to right, transparent 0 17px, rgba(255,255,255,.10) 17px 18px, transparent 18px 31px) 0 0 / 100% 100%,
+    repeating-linear-gradient(to bottom, transparent 0 6px, rgba(255,255,255,.07) 6px 7px, transparent 7px 13px) 0 0 / 100% 100%;
+  color: #d4d4d8;
+  text-shadow: 0 1px 1px rgba(0,0,0,.8);
+}
+
+/* --- the top: a plain end, no node and nothing to fill after it --- */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-bar-top { --bb-node-img: linear-gradient(transparent, transparent); }
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-bar-top:not(.sq-bar-cur):not(.sq-bar-delayed) { box-shadow: none; }
+
+/* --- the top: a kadomatsu cut, and the cuts where days off split the stem. The shape is an SVG mask (a long bar with
+   a slanted end) and the face an SVG part (the wall as a pale ring, the hollow inside, turned toward the viewer). Both
+   scale with the bar's height, so the slant keeps its angle on the taller bars of the issue page. --bb-cut: room for
+   the slant, kept clear of the text --- */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo :is(.sq-bar, .stage-drag-seg) { --bb-cut: 8px; }
+#sq-stage-timeline .sq-style-bamboo .stage-drag-seg { --bb-cut: 20px; }
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-kado .sq-bar-top,
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-cut-r {
+  -webkit-mask: url("../images/bamboo-cut-r-mask.svg") right center / auto 100% no-repeat;
+  mask: url("../images/bamboo-cut-r-mask.svg") right center / auto 100% no-repeat;
+  --bb-node-img: url("../images/bamboo-kadomatsu.svg") right center / auto 100% no-repeat;
+  padding-right: calc(4px + var(--bb-cut));
+}
+/* the piece after the days off: the same slant at its start */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-cut-l {
+  -webkit-mask: url("../images/bamboo-cut-l-mask.svg") left center / auto 100% no-repeat;
+  mask: url("../images/bamboo-cut-l-mask.svg") left center / auto 100% no-repeat;
+  padding-left: calc(4px + var(--bb-cut));
+}
+/* cut at both ends: both masks, keeping what is inside both */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo .sq-cut-l.sq-cut-r,
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-kado .sq-cut-l.sq-bar-top {
+  -webkit-mask: url("../images/bamboo-cut-l-mask.svg") left center / auto 100% no-repeat, url("../images/bamboo-cut-r-mask.svg") right center / auto 100% no-repeat;
+  -webkit-mask-composite: source-in;
+  mask: url("../images/bamboo-cut-l-mask.svg") left center / auto 100% no-repeat, url("../images/bamboo-cut-r-mask.svg") right center / auto 100% no-repeat;
+  mask-composite: intersect;
+}
+
+/* --- the top: a bamboo shoot, while the last stage is still to come (or under way). Brown sheaths, pointed --- */
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-shoot .sq-bar-top:is(.sq-bar-future, .sq-bar-cur) {
+  --bb: #8a5a2c;
+  --bb-extra:
+    repeating-linear-gradient(118deg, rgba(60,32,10,.55) 0 1px, transparent 1px 9px) 0 0 / 100% 100%,
+    repeating-linear-gradient(62deg, rgba(240,205,150,.25) 0 1px, transparent 1px 13px) 0 0 / 100% 100%,
+    radial-gradient(circle at 50% 50%, rgba(40,20,5,.5) 0 0.8px, transparent 1.2px) 0 0 / 7px 5px;
+  --bb-grain: linear-gradient(to right, rgba(255,255,255,0) 60%, rgba(255,235,200,.25));
+  color: #fff3df;
+  text-shadow: 0 1px 2px rgba(0,0,0,.7);
+  filter: none;
+}
+:is(#sq-root, #sq-stage-timeline) .sq-style-bamboo.sq-bb-shoot .sq-bar-top:not(.sq-bar-done) {
+  clip-path: polygon(0 0, calc(100% - 14px) 6%, 100% 50%, calc(100% - 14px) 94%, 0 100%);
+  padding-right: 16px;
+}
+#sq-stage-timeline .sq-style-bamboo.sq-bb-shoot .sq-bar-top:not(.sq-bar-done) {
+  clip-path: polygon(0 0, calc(100% - 26px) 8%, 100% 50%, calc(100% - 26px) 92%, 0 100%);
+  padding-right: 30px;
+}
+
+/* --- the issue page: one stem without the gray tray; the white chips stay readable on any stage --- */
+#sq-stage-timeline #sq-bamboo-bar.sq-style-bamboo { background: transparent; padding: 2px 0; }
+#sq-stage-timeline .sq-style-bamboo .stage-drag-seg { box-shadow: none;
+  --bb-grain: repeating-linear-gradient(to bottom, rgba(255,255,255,.035) 0 1px, rgba(0,0,0,.03) 1px 2px, transparent 2px 5px); }
+#sq-stage-timeline .sq-style-bamboo .stage-drag-seg.sq-bar-cur { box-shadow: 0 0 9px 1px color-mix(in srgb, var(--bb) 60%, #fff); }
+#sq-stage-timeline .sq-style-bamboo .stage-drag-seg.sq-bar-delayed { box-shadow: 0 0 10px 1px rgba(239,68,68,.75); }
+#sq-stage-timeline .sq-style-bamboo .stage-drag-seg:first-child { border-radius: 3px 0 0 3px; }
+
+/* the settings screen: the choices of the bamboo look, and the preview as one stem */
+.sq-settings .sq-bamboo-options { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 8px; font-size: 12px; }
+.sq-settings .sq-bamboo-options[hidden] { display: none; }
+.sq-settings .sq-bamboo-choice { border: 1px solid #e2e8f0; border-radius: 6px; padding: 4px 10px 6px; margin: 0; }
+.sq-settings .sq-bamboo-choice legend { color: #64748b; padding: 0 4px; }
+.sq-settings .sq-bamboo-option { margin-right: 12px; white-space: nowrap; }
+.sq-settings .sq-bamboo-option label { cursor: pointer; }
+.sq-settings #sq-preview.sq-style-bamboo { gap: 0; }
+/* while the plan is being adjusted, the stem keeps plain ends: a cut or a shoot would hide the grips at the ends */
+#sq-root.sq-adjust .sq-style-bamboo .sq-bar,
+#sq-stage-timeline #sq-bamboo-bar.sq-bamboo-bar-editing .stage-drag-seg { clip-path: none; -webkit-mask: none; mask: none; }
+#sq-root.sq-adjust .sq-style-bamboo .sq-bar { -webkit-mask: none; mask: none; }
+/* ... and the cut face with them (a node where a stage goes on, nothing at the top) */
+#sq-root.sq-adjust .sq-style-bamboo .sq-cut-r,
+#sq-stage-timeline #sq-bamboo-bar.sq-bamboo-bar-editing .stage-drag-seg.sq-cut-r { --bb-node-img: url("../images/bamboo-node.svg") right center / auto 100% no-repeat; }
+#sq-root.sq-adjust .sq-style-bamboo .sq-bar-top,
+#sq-stage-timeline #sq-bamboo-bar.sq-bamboo-bar-editing .stage-drag-seg.sq-bar-top { --bb-node-img: linear-gradient(transparent, transparent); }

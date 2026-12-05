@@ -8,7 +8,7 @@ We could not find a common name for this kind of chart, so we named it a **Bambo
 
 The plugin ID is `redmine_sequential_tasks` (Sequential Tasks).
 
-> **Status**: v0.12.0 (2026-11-28). The author is still trying it out in daily use (dogfooding).
+> **Status**: v0.13.0 (2026-12-05). The author is still trying it out in daily use (dogfooding).
 
 ![Timeline](docs/images/timeline.en.png)
 
@@ -52,11 +52,11 @@ cd <Redmine>/plugins
 unzip redmine_sequential_tasks-<version>.zip          # creates plugins/redmine_sequential_tasks/
 ```
 
-**With git clone**: the main branch of this repository is updated only at releases. To install a given version, name its tag (the images of the manual and the git history come along, about 50 MB; the zip is 310 KB).
+**With git clone**: the main branch of this repository is updated only at releases. To install a given version, name its tag (the images of the manual and the git history come along, about 50 MB; the zip is 340 KB).
 
 ```sh
 cd <Redmine>/plugins
-git clone --branch v0.12.0 https://github.com/yoohey/redmine_sequential_tasks.git    # keep the folder name redmine_sequential_tasks
+git clone --branch v0.13.0 https://github.com/yoohey/redmine_sequential_tasks.git    # keep the folder name redmine_sequential_tasks
 ```
 
 After either of them, run the following and restart Redmine.
@@ -70,7 +70,7 @@ bundle exec rake redmine:plugins:migrate RAILS_ENV=production
 
 ```sh
 mkdir -p plugins
-git clone --branch v0.12.0 https://github.com/yoohey/redmine_sequential_tasks.git plugins/redmine_sequential_tasks
+git clone --branch v0.13.0 https://github.com/yoohey/redmine_sequential_tasks.git plugins/redmine_sequential_tasks
 ```
 
 ```yaml

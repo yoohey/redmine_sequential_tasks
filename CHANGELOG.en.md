@@ -4,6 +4,30 @@ The main changes of each version. The same content goes on the GitHub Releases.
 
 [日本語](CHANGELOG.md)
 
+## 0.13.0 (2026-12-05)
+
+The version where the bar of the issue page and the new issue form shows stages as long as their days, in easier-to-read text. There is a database change (migration 008: three columns in the tracker settings table, for a feature still in the works; this version does not use them).
+
+### Changed
+
+- On the bar of the issue page and of the new issue form, a stage is as long as its days (110px for the first day, 10px for each later day; the same on every issue). Non-working days are in the length too, shaded light gray; when a stage ends on a Friday and the next starts on Monday, the weekend closes the earlier stage. The stage names are above the boxes, and the dates under the left end of each box ("Plan:" the day it starts, "Actual:" the day it started and the difference), joined by a thin line (the labels above the bar are gone).
+- The text of the bar on the issue page and the new issue form is as large as the rest of Redmine's page (the dates were about 70% of it before), and follows the browser's text size setting. The text in the boxes is dark whatever the stage color.
+- The badge in the heading of the issue page's bar names the late stage first ("\"Assembly\" is 2 days late (by the plan it should be in \"Performance test\" now)"); it used to name the stage the plan expects, which looked like a different stage from the red box.
+- The duration of a stage that counts non-working days reads "Duration: 8 days (incl. days off)" (shorter), and its checkbox while adjusting reads "Days off too" (to fit in a one-day stage).
+- On the issue bar, the current stage's name has a ▶ and is green while on time (or ahead), red when late, so where the issue is stands out among many stages.
+- When an issue's schedule is too long for the frame, only the bar scrolls sideways inside it (the whole page body used to). On opening, it scrolls to the current (or late) stage. On the Japanese screens the day unit is 日 everywhere.
+- On the issue bar, an actual start is red only when it started late (no more green for on time). The due date at the bar's right end has no frame, the handles between stages are darker and wider while adjusting, and non-working days are a light gray.
+
+### Fixed
+
+- The stage names, dates and the due date on the issue bar can be selected and copied.
+- While adjusting, only the checkbox and its words of "Days off too" react to a click (a click anywhere across the stage used to toggle it).
+- On the English screens, the difference on the actual line (`(+1d)`) wraps when it does not fit, a long one-word stage name gets a smaller font to fit, and the unit while adjusting is days.
+
+### Removed
+
+- The "schedule with relations" screen that was left as a prototype (`/projects/<identifier>/sequential_tasks/network`; not in a menu, reachable by its URL). A larger schedule of issues joined by relations is being built as a separate plugin.
+
 ## 0.12.0 (2026-11-28)
 
 The version where the stages are planned while creating an issue. No database changes (no migrations).

@@ -91,9 +91,21 @@
   // ---- the preview: the used stages as bars of the timeline (the real classes): done, current, then planned
   var styleInput = document.getElementById('bar_style');
   var previewStyle = styleInput.value;
+  // the classes of the bamboo choices, as RedmineSequentialTasks::BarStyle.css_classes writes them
+  var BAMBOO_CLASSES = { green: 'sq-bb-green', dry: 'sq-bb-dry', 'char': 'sq-bb-char', kadomatsu: 'sq-bb-kado', shoot: 'sq-bb-shoot' };
+  var bambooBox = document.getElementById('sq-bamboo-options');
+  function styleClasses() {
+    if (previewStyle !== 'bamboo') return 'sq-style-' + previewStyle;
+    var classes = ['sq-style-bamboo'];
+    bambooBox.querySelectorAll('input.sq-bamboo-radio:checked').forEach(function (r) {
+      if (BAMBOO_CLASSES[r.value]) classes.push(BAMBOO_CLASSES[r.value]);
+    });
+    return classes.join(' ');
+  }
   function renderPreview() {
     var box = document.getElementById('sq-preview');
-    box.className = 'sq-style-' + previewStyle; // the styles are scoped to #sq-root .sq-style-*
+    box.className = styleClasses(); // the styles are scoped to #sq-root .sq-style-*
+    bambooBox.hidden = previewStyle !== 'bamboo';
     box.textContent = '';
     document.querySelectorAll('#sq-preview-style button').forEach(function (b) {
       b.setAttribute('aria-pressed', b.getAttribute('data-style') === previewStyle ? 'true' : 'false');
@@ -108,7 +120,7 @@
     rows.forEach(function (row, i) {
       var label = row.querySelector('.sq-status-name').textContent.trim();
       var bar = document.createElement('div');
-      bar.className = 'sq-bar sq-bar-' + (i === 0 ? 'done' : i === 1 ? 'cur' : 'future');
+      bar.className = 'sq-bar sq-bar-' + (i === 0 ? 'done' : i === 1 ? 'cur' : 'future') + (i === rows.length - 1 ? ' sq-bar-top' : '');
       bar.style.setProperty('--c', row.querySelector('input[type=color]').value);
       bar.title = label + ' ' + box.getAttribute('data-days').replace('__N__', row.querySelector('input[type=number]').value);
       bar.textContent = label;
@@ -123,6 +135,7 @@
     dirty = true;
     renderPreview();
   });
+  bambooBox.addEventListener('change', function () { dirty = true; renderPreview(); });
   tbody.addEventListener('input', renderPreview);
   tbody.addEventListener('change', renderPreview);
   tbody.addEventListener('dragend', renderPreview);

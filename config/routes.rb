@@ -8,5 +8,4 @@ put 'issues/:issue_id/sequential_task_stages', to: 'sequential_task_stages#updat
 post 'issues/:issue_id/sequential_task_branches', to: 'sequential_task_branches#create', as: 'issue_sequential_task_branches'
 put 'projects/:project_id/sequential_tasks/order', to: 'sequential_task_orders#update', as: 'project_sequential_task_order'
 put 'projects/:project_id/sequential_tasks/version', to: 'sequential_task_versions#update', as: 'project_sequential_task_version'
-get 'projects/:project_id/sequential_tasks/network', to: 'sequential_task_networks#show', as: 'project_sequential_task_network'
 get 'projects/:project_id/sequential_tasks/analysis', to: 'sequential_task_analysis#index', as: 'project_sequential_task_analysis'
