@@ -26,7 +26,7 @@ The version where the bar of the issue page and the new issue form shows stages 
 
 ### Removed
 
-- The "schedule with relations" screen that was left as a prototype (`/projects/<identifier>/sequential_tasks/network`; not in a menu, reachable by its URL). A larger schedule of issues joined by relations is being built as a separate plugin.
+- The source of a feature that was only a prototype.
 
 ## 0.12.0 (2026-11-28)
 
